@@ -1,0 +1,20 @@
+{
+ "duration": 7.523265,
+ "cues": [
+  {
+   "text": "This panel checks my papers before I trade.",
+   "start": 0.0,
+   "end": 2.403
+  },
+  {
+   "text": "Buying ten million tokens goes through OpenFour Core, like any curve buy.",
+   "start": 2.844,
+   "end": 6.792
+  },
+  {
+   "text": "Done.",
+   "start": 6.885,
+   "end": 7.523
+  }
+ ]
+}

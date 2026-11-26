@@ -1,0 +1,30 @@
+{
+ "duration": 15.27873,
+ "cues": [
+  {
+   "text": "Creators set their own rules: restricted countries,",
+   "start": 0.0,
+   "end": 3.17
+  },
+  {
+   "text": "wallet and holder caps,",
+   "start": 3.286,
+   "end": 4.818
+  },
+  {
+   "text": "transfer policy and trading limits.",
+   "start": 5.062,
+   "end": 7.036
+  },
+  {
+   "text": "One create call deploys the token with its compliance modules,",
+   "start": 7.988,
+   "end": 11.494
+  },
+  {
+   "text": "reusing OpenFour's own vault and bonding curve.",
+   "start": 11.935,
+   "end": 15.279
+  }
+ ]
+}

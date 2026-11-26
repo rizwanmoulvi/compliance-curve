@@ -1,0 +1,23 @@
+node_modules/
+artifacts/
+cache/
+typechain-types/
+coverage/
+.env
+frontend/node_modules/
+frontend/dist/
+deployments/localhost.json
+frontend/src/config/deployment.local.json
+frontend/.env
+frontend/.env.local
+.env.local
+*.log
+.DS_Store
+.env.*
+!.env.example
+
+# demo video working files
+scripts/demo-video/frames/
+scripts/demo-video/frames.json
+scripts/demo-video/frames.txt
+scripts/demo-video/timeline.json

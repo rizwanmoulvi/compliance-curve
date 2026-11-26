@@ -1,0 +1,35 @@
+{
+ "duration": 15.789569,
+ "cues": [
+  {
+   "text": "Now sixty million.",
+   "start": 0.0,
+   "end": 1.509
+  },
+  {
+   "text": "That breaks this launch's fifty million per-wallet cap, so the page warns me.",
+   "start": 2.322,
+   "end": 6.757
+  },
+  {
+   "text": "But a warning on a website isn't enforcement.",
+   "start": 7.454,
+   "end": 9.938
+  },
+  {
+   "text": "Let's send it anyway.",
+   "start": 10.379,
+   "end": 11.517
+  },
+  {
+   "text": "Reverted on-chain.",
+   "start": 11.691,
+   "end": 13.096
+  },
+  {
+   "text": "The contract turned it away.",
+   "start": 13.909,
+   "end": 15.79
+  }
+ ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "compliance-curve",
+  "name": "Compliance Curve",
+  "description": "Permissioned bonding-curve launch: ERC-3643 identity checks on every transfer; migration disabled.",
+  "version": "1.0.0",
+  "validator": {
+    "contract": "ComplianceCurvePresetValidator",
+    "args": [
+      {
+        "expectedPresetId": "1778100003643",
+        "identityRegistry": "<IdentityRegistry from deploy-compliance>",
+        "requiredQuoteAsset": "<fork WBNB>",
+        "requireVerification": true
+      }
+    ]
+  },
+  "tokenImpl": { "contract": "ComplianceToken", "keySource": "token.compliance" },
+  "modules": {
+    "token": { "contract": "ComplianceTokenModule", "keySource": "module.token.compliance" },
+    "vault": { "reuse": "fork", "keySource": "VAULT_BASIC" },
+    "curve": { "reuse": "fork", "keySource": "CURVE_BONDING" },
+    "trade": { "contract": "ComplianceTradeModule", "keySource": "module.trade.compliance" },
+    "migrate": { "contract": "ComplianceLockedMigrateModule", "keySource": "module.migrate.compliance_locked" },
+    "customData": { "contract": "ComplianceCustomDataModule", "keySource": "module.data.compliance" }
+  },
+  "create": {
+    "name": "BNB DOGE",
+    "symbol": "BDOGE",
+    "tokenUri": "",
+    "maxSupply": "1000000000",
+    "saleAmount": "800000000",
+    "raiseAmount": "0.1",
+    "quoteAsset": "WBNB",
+    "token": {
+      "requireVerification": true,
+      "maxBalance": "50000000",
+      "maxHolders": "0",
+      "restrictedCountries": [408],
+      "transferPolicy": "Permissioned"
+    },
+    "trade": {
+      "maxBuyPerTx": "0",
+      "maxSellPerTx": "0",
+      "maxCumulativeBuy": "0",
+      "buyFeeBps": "0",
+      "sellFeeBps": "0",
+      "feeRecipient": "0x0000000000000000000000000000000000000000"
+    }
+  },
+  "notes": "Registered by scripts/register-preset.ts (TypeScript equivalent of the starter's register.js). Human-readable amounts are whole tokens / BNB; scripts convert to 18 decimals."
+}

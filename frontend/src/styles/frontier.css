@@ -1,0 +1,196 @@
+/**
+ * Compliance Curve "frontier" theme: the marshal's notice board.
+ * Sand ground, handbill paper, saddle-leather ink, brass badge, oxblood for "turned away".
+ */
+@import "@fontsource/rye/400.css";
+@import "@fontsource/bitter/400.css";
+@import "@fontsource/bitter/500.css";
+@import "@fontsource/bitter/600.css";
+@import "@fontsource/bitter/700.css";
+
+:root {
+  color-scheme: light;
+
+  --cc-dust: #d7b98b;          /* page ground: sun-baked sand */
+  --cc-dust-deep: #c9a674;
+  --cc-paper: #f4e6c6;         /* handbill stock */
+  --cc-paper-shade: #ead7b0;
+  --cc-saddle: #3b2517;        /* header plank, strong rules */
+  --cc-ink: #24170f;           /* body text */
+  --cc-ink-faded: #6b5140;     /* secondary text */
+  --cc-rule: #b8976a;          /* hairlines on paper */
+  --cc-rule-strong: #8a6a45;
+  --cc-brass: #c8973a;         /* badge fill */
+  --cc-brass-light: #e6bd63;
+  --cc-brass-ink: #7c5413;     /* brass as text, AA on paper */
+  --cc-oxblood: #8e2a1b;
+  --cc-sage: #4f6a32;
+  --cc-mustard: #9a5f12;
+
+  --cc-radius: 3px;
+  --cc-radius-lg: 5px;
+  --cc-input-h: 48px;
+  --cc-display: "Rye", "Rockwell", serif;
+  --cc-body: "Bitter", "Rockwell", "Georgia", serif;
+  --cc-press: 3px 3px 0 var(--cc-saddle);
+}
+
+@layer base {
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--cc-dust);
+  color: var(--cc-ink);
+  font-family: var(--cc-body);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* A faint sun-bleach so the sand isn't a flat fill. */
+body {
+  background:
+    radial-gradient(1200px 500px at 15% -10%, rgba(255, 240, 205, 0.55), transparent 60%),
+    var(--cc-dust);
+  background-attachment: fixed;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cc-saddle);
+  outline-offset: 2px;
+}
+
+a { color: var(--cc-brass-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: var(--cc-oxblood); }
+
+}
+
+@layer components {
+.cc-page { min-height: 100vh; overflow-x: clip; }
+.cc-main { width: 100%; max-width: 1180px; margin: 0 auto; padding: 28px 18px 56px; }
+
+.cc-display { font-family: var(--cc-display); font-weight: 400; letter-spacing: 0.01em; }
+
+.cc-title {
+  margin: 0 0 6px;
+  font-family: var(--cc-display);
+  font-weight: 400;
+  font-size: clamp(28px, 4vw, 38px);
+  line-height: 1.1;
+  color: var(--cc-saddle);
+}
+.cc-lede { margin: 0 0 20px; max-width: 68ch; color: var(--cc-ink-faded); font-size: 16px; line-height: 1.6; }
+
+/* Handbill panels: flat printed paper, no drop shadow. */
+.cc-panel {
+  background: url("../assets/paper-grain.svg") var(--cc-paper);
+  border: 1.5px solid var(--cc-rule-strong);
+  border-radius: var(--cc-radius-lg);
+  padding: 20px;
+}
+/* Printed-paper grain for anything that isn't a .cc-panel (posters, the hero notice). */
+.cc-paper-grain { background-image: url("../assets/paper-grain.svg"); }
+/* Planked header: the saddle colour with wood grain running across it. */
+.cc-wood { background-image: url("../assets/wood-grain.svg"); background-size: 100% 100%; background-repeat: no-repeat; }
+
+/* A notice the sheriff wants you to read: double rule like a printed border. */
+.cc-notice {
+  border: 3px double var(--cc-saddle);
+}
+
+.cc-label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--cc-ink-faded); }
+
+.cc-input, .cc-select, .cc-textarea {
+  width: 100%;
+  height: var(--cc-input-h);
+  padding: 0 14px;
+  font: 500 16px/1.5 var(--cc-body);
+  color: var(--cc-ink);
+  background: #fbf3e0;
+  border: 1.5px solid var(--cc-rule-strong);
+  border-radius: var(--cc-radius);
+}
+.cc-select {
+  appearance: none;
+  padding-right: 36px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--cc-saddle) 50%), linear-gradient(135deg, var(--cc-saddle) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+.cc-input::placeholder { color: #9a8064; }
+.cc-input:hover:not(:focus):not(:disabled), .cc-select:hover:not(:focus) { border-color: var(--cc-saddle); }
+.cc-input:focus, .cc-select:focus { outline: none; border-color: var(--cc-saddle); box-shadow: 0 0 0 3px rgba(200, 151, 58, 0.45); }
+.cc-input:disabled { background: var(--cc-paper-shade); color: var(--cc-ink-faded); }
+.cc-input[data-status="error"] { border-color: var(--cc-oxblood); box-shadow: 0 0 0 3px rgba(142, 42, 27, 0.15); }
+
+.cc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 9px 18px;
+  font: 600 15px/1.2 var(--cc-body);
+  color: var(--cc-ink);
+  background: #fbf3e0;
+  border: 1.5px solid var(--cc-saddle);
+  border-radius: var(--cc-radius);
+  cursor: pointer;
+  text-decoration: none;
+}
+.cc-btn:hover:not(:disabled) { background: #fff8e8; color: var(--cc-ink); }
+.cc-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.cc-btn-sm { min-height: 36px; padding: 6px 12px; font-size: 14px; }
+
+/* Primary actions are struck like a brass stamp: hard offset shadow that presses in. */
+.cc-btn-primary {
+  background: var(--cc-brass);
+  border: 2px solid var(--cc-saddle);
+  box-shadow: var(--cc-press);
+  font-weight: 700;
+}
+.cc-btn-primary:hover:not(:disabled) { background: var(--cc-brass-light); }
+.cc-btn-primary:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--cc-saddle); }
+.cc-btn-primary:disabled { background: var(--cc-paper-shade); box-shadow: none; opacity: 1; color: var(--cc-ink-faded); border-color: var(--cc-rule-strong); }
+
+.cc-btn-danger { color: var(--cc-oxblood); border-color: var(--cc-oxblood); background: #fbeee0; }
+.cc-btn-danger:hover:not(:disabled) { background: #f8e2d2; color: var(--cc-oxblood); }
+.cc-btn-ghost { background: transparent; border-color: transparent; }
+.cc-btn-ghost:hover:not(:disabled) { background: rgba(59, 37, 23, 0.06); }
+
+/* Segmented tabs: a strip of ticket stubs. */
+.cc-tab {
+  padding: 7px 14px;
+  border-radius: var(--cc-radius);
+  font: 600 14px/1.2 var(--cc-body);
+  color: var(--cc-ink-faded);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.cc-tab:hover { color: var(--cc-ink); }
+.cc-tab[data-active="true"] { color: var(--cc-paper); background: var(--cc-saddle); }
+
+.cc-grid { display: grid; gap: 16px; }
+@media (min-width: 720px) { .cc-grid-2 { grid-template-columns: 1fr 1fr; } }
+
+.num { font-variant-numeric: tabular-nums lining-nums; }
+
+@keyframes cc-fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.cc-fade { animation: cc-fade 180ms ease-out both; }
+
+/* The one orchestrated moment: the hero notice is nailed up on load. */
+@keyframes cc-nail { from { opacity: 0; transform: rotate(-3deg) translateY(-10px); } to { opacity: 1; transform: rotate(-0.6deg); } }
+.cc-posted { transform: rotate(-0.6deg); animation: cc-nail 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both 120ms; }
+
+/* 404: a tumbleweed rolls in from the left and settles. */
+@keyframes cc-tumble { from { opacity: 0; transform: translateX(-160px) rotate(-400deg); } to { opacity: 1; transform: none; } }
+.cc-tumble { animation: cc-tumble 1100ms cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-fade, .cc-posted, .cc-tumble { animation: none; }
+}
+}

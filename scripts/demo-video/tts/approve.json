@@ -1,0 +1,15 @@
+{
+ "duration": 10.49542,
+ "cues": [
+  {
+   "text": "The compliance admin approves the request in the sheriff's office.",
+   "start": 0.0,
+   "end": 3.262
+  },
+  {
+   "text": "That signs three ONCHAINID claims, and registers B in the ERC-3643 identity registry.",
+   "start": 3.646,
+   "end": 10.495
+  }
+ ]
+}

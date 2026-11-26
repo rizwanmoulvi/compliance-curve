@@ -1,0 +1,27 @@
+@import "tailwindcss";
+@import "./styles/frontier.css";
+
+/* Theme tokens exposed to Tailwind. Names are semantic so components stay theme-agnostic. */
+@theme inline {
+  --color-brand: var(--cc-brass-ink);     /* brass as text / borders */
+  --color-brass: var(--cc-brass);         /* brass as fill */
+  --color-brass-light: var(--cc-brass-light);
+  --color-paper: var(--cc-paper);
+  --color-bg: var(--cc-dust);
+  --color-aside: var(--cc-paper);
+  --color-surface: var(--cc-paper);
+  --color-shade: var(--cc-paper-shade);
+  --color-saddle: var(--cc-saddle);
+  --color-line: var(--cc-rule);
+  --color-line-strong: var(--cc-rule-strong);
+  --color-line-muted: var(--cc-rule);
+  --color-text: var(--cc-ink);
+  --color-muted: var(--cc-ink-faded);
+  --color-danger: var(--cc-oxblood);
+  --color-warn: var(--cc-mustard);
+  --color-sage: var(--cc-sage);
+  --radius-cc: var(--cc-radius);
+  --radius-cc-lg: var(--cc-radius-lg);
+  --font-sans: var(--cc-body);
+  --font-display: var(--cc-display);
+}

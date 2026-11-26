@@ -1,0 +1,67 @@
+[
+ {
+  "id": "intro",
+  "chapter": "No more meme Wild West",
+  "text": "Meme launches are the Wild West. Sniper bots buy the first block, whales corner the supply, and stolen bags ride off into the sunset. Compliance Curve is a launch preset for OpenFour where only verified wallets can hold the token. And the rules live in the token contract, not on this website."
+ },
+ {
+  "id": "connect",
+  "chapter": "A verified buyer",
+  "text": "Let's connect as Investor A, a verified wallet registered in France, and open BNB DOGE, a live launch on the bonding curve."
+ },
+ {
+  "id": "buy",
+  "chapter": "A verified buyer",
+  "text": "This panel checks my papers before I trade. Buying ten million tokens goes through OpenFour Core, like any curve buy. Done."
+ },
+ {
+  "id": "cap",
+  "chapter": "Bypassing the website",
+  "text": "Now sixty million. That breaks this launch's fifty million per-wallet cap, so the page warns me. But a warning on a website isn't enforcement. Let's send it anyway. Reverted on-chain. The contract turned it away."
+ },
+ {
+  "id": "transfer",
+  "chapter": "Bypassing OpenFour entirely",
+  "text": "Here's the real test. A plain wallet-to-wallet transfer to Investor B, who has no papers. This skips OpenFour and this website entirely, and the token still refuses it."
+ },
+ {
+  "id": "switchB",
+  "chapter": "No papers, no trade",
+  "text": "Switch to Investor B. No identity claims, so no buying. That's the sniper bot's problem: a thousand fresh wallets, and not one with papers."
+ },
+ {
+  "id": "request",
+  "chapter": "Getting verified",
+  "text": "B asks the issuer for verification. In this demo the issuer is a mock, not real KYC, and the app says so on every page."
+ },
+ {
+  "id": "approve",
+  "chapter": "The sheriff's office",
+  "text": "The compliance admin approves the request in the sheriff's office. That signs three ONCHAINID claims, and registers B in the ERC-3643 identity registry."
+ },
+ {
+  "id": "buyB",
+  "chapter": "Papers in order",
+  "text": "Back as Investor B, the papers are stamped. Verification lives in one shared identity registry, so these papers count for every Compliance Curve launch, not just this one."
+ },
+ {
+  "id": "buyB2",
+  "chapter": "Papers in order",
+  "text": "Now the same buy goes straight through."
+ },
+ {
+  "id": "restricted",
+  "chapter": "Restricted countries",
+  "text": "Investor D is verified too, but registered in North Korea, a restricted country for this launch. Turned away again."
+ },
+ {
+  "id": "create",
+  "chapter": "Creators set the law",
+  "text": "Creators set their own rules: restricted countries, wallet and holder caps, transfer policy and trading limits. One create call deploys the token with its compliance modules, reusing OpenFour's own vault and bonding curve."
+ },
+ {
+  "id": "outro",
+  "chapter": "Compliance Curve",
+  "text": "Graduation to an open DEX is switched off, so the rules never stop applying. It's live on BSC testnet, against the real OpenFour Core. Compliance Curve. No more meme Wild West."
+ }
+]

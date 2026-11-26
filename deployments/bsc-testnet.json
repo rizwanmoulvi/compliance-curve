@@ -1,0 +1,101 @@
+{
+  "network": "bsctestnet",
+  "chainId": 97,
+  "deployer": "0x1FD48274fCD9008Ec9155b2925da3F0eb4573605",
+  "startBlock": 144967358,
+  "identity": {
+    "identityRegistry": "0x6C3181505f7AB4a31D7361E2a5F7e760C43b3B5B",
+    "identityRegistryStorage": "0xD311B1c8bBd9353Bd38C97A05e41cBd0123e51aE",
+    "trustedIssuersRegistry": "0x68a67B3749Da855b60351B24DF5bcc5b23A7416d",
+    "claimTopicsRegistry": "0x126085654eDad29DA32FEab9bBe43b1aF5f2F823",
+    "identityImplementation": "0xC7354De200A6823cbcc15b8C22C682bD904b7b94",
+    "implementationAuthority": "0x240903F84C9c110Cb4da950962c541E6cb02f31d",
+    "claimIssuer": "0xA706Ecc8b2290F4bfB15582e77929C794D067635",
+    "verificationDesk": "0x0ceD9d44bF88C234382F4271F8A424217B56E3E8",
+    "claimTopics": [
+      "56131650226353423139749983785451049873836577038881620963249705287794581547856",
+      "78070090580084961081326795319448007630376556177633569384558672803885180646583",
+      "103019914819795512509837747234427520414966722256650651046068750319458952357493"
+    ],
+    "claimSigner": "0x1FD48274fCD9008Ec9155b2925da3F0eb4573605"
+  },
+  "updatedAt": "2026-11-26T12:49:40.181Z",
+  "registry": "0x1844285B5F2f7203338af6EFd5cAAEf00fbCfeF0",
+  "core": "0xEd27A2F02768f8aE8A54c8515245194a85b86BBA",
+  "tools": "0x1893037f61592BC1CA635585e7ca186aB75541C8",
+  "wbnb": "0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd",
+  "presetId": "1778100003643",
+  "validator": "0x8171f33ec1fB062b5deb022987139d88055717aE",
+  "tokenImplId": "0x5ba2f28c094c31fe69d141f94f9f55095086b4f23ef6ed940b942b71731c6363",
+  "tokenImpl": "0xdb9EA69185bCc5EDD174D5aCa4DCfF2614358C8f",
+  "modules": {
+    "token": {
+      "key": "0xd7c328dcb6d938a471b9f260ebcff5cd0381fa84d2cfb55c936d1f5d331fe925",
+      "impl": "0x3A4126251d2Ac51B2186dC9A552D578B11C492aB",
+      "keySource": "module.token.compliance"
+    },
+    "trade": {
+      "key": "0x1f9c641bf6a1d6ec53a168870ef734ff6ca32ed2df31d90b4a966eae88156679",
+      "impl": "0xB761ab032908f207c78c8ed7E98771dB024f6E8F",
+      "keySource": "module.trade.compliance"
+    },
+    "migrate": {
+      "key": "0xb8115ac31ad941d682fecc93bbbbfb7097c73e8739794ca474dbcf3a78a75b32",
+      "impl": "0x9B7A172A4954043d757147fFa9b4909c3C6f7be2",
+      "keySource": "module.migrate.compliance_locked"
+    },
+    "customData": {
+      "key": "0xe11c663dea311205739ba3c0a2f984f5b6d2ced88488fcc18dbf441437c88cb4",
+      "impl": "0xfAeE5565937961C55d20d030b3E906a48F62C43D",
+      "keySource": "module.data.compliance"
+    },
+    "vault": {
+      "key": "0x3e7c54e066dccd796d82c61050797d9b41fc573ce6b95b1968fb6e21c9df315b",
+      "impl": "0x024E84Bcf17e44C1Bdc17F27dB0D03F8539aAAfb"
+    },
+    "curve": {
+      "key": "0x0e4ee145a2864ef2ac97032a3c00ed121816998110d1cf364770093ce952cb47",
+      "impl": "0xf718359aB60213D5992dE0C320585BE81ee337A8"
+    }
+  },
+  "demoToken": "0x2c1bCBFEDFDd32193900907B44F503ea30917D9d",
+  "demoTokenTx": "0x0e0e344a55c51a2f7f8241dba5ddb6865fbe97cbdf5ec85a71594441919bec5d",
+  "selloutProbe": {
+    "token": "0x92b2652BAb34c8c53F6d2259D48B211F09DD285f",
+    "vault": "0xf438f5A80fA3F8e2fAB9Eb5D34997F975eAbC14B",
+    "createTx": "0xa5f6af5485dea3892421632765b658ef57eae172aa949359bf5f1fb849bbfd32",
+    "buys": [
+      {
+        "trader": "0xd4203556491ca920C6671946fEf98e2Ed23cD846",
+        "amount": "500",
+        "tx": "0x67bafa63b76a488f336c4ec4642784a4aafc5eecefa028a32b630cf5981b6d7f"
+      },
+      {
+        "trader": "0xB4f184d4bD56B99a5479500A21AC561876C63663",
+        "amount": "500",
+        "tx": "0xee407f563f67be877ccf35cb0faf5b41e8adc45ad5425f1b8f55e1f0f2e86b1b"
+      }
+    ],
+    "soldOut": true,
+    "vaultPhase": "5",
+    "sellAfterSellout": "rejected: CoreErrBadPhase()",
+    "migrate": {
+      "tx": "0x337f8175957f2b4d82db37e3d5d911ad1d8bc7dc5e90da55eb0e0fa4b38ca83c",
+      "txStatus": "succeeded",
+      "dryRun": "succeeded",
+      "migrateExecutedEmitted": false,
+      "vaultBefore": {
+        "tokens": "250.0",
+        "quote": "0.001999999999999999",
+        "phase": "5"
+      },
+      "vaultAfter": {
+        "tokens": "250.0",
+        "quote": "0.001999999999999999",
+        "phase": "5"
+      },
+      "result": "locked: nothing migrated"
+    },
+    "transferToUnverifiedAfterSellout": "rejected: ComplianceIdentityNotVerified(0xcDdB9D63279971C22aaE502e620FeA4A86F0F194)"
+  }
+}

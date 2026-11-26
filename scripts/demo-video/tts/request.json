@@ -1,0 +1,15 @@
+{
+ "duration": 8.034104,
+ "cues": [
+  {
+   "text": "B asks the issuer for verification.",
+   "start": 0.0,
+   "end": 2.334
+  },
+  {
+   "text": "In this demo the issuer is a mock, not real KYC, and the app says so on every page.",
+   "start": 2.659,
+   "end": 8.034
+  }
+ ]
+}

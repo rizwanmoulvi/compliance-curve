@@ -1,0 +1,35 @@
+{
+ "duration": 18.668844,
+ "cues": [
+  {
+   "text": "Meme launches are the Wild West.",
+   "start": 0.0,
+   "end": 1.985
+  },
+  {
+   "text": "Sniper bots buy the first block,",
+   "start": 2.426,
+   "end": 4.238
+  },
+  {
+   "text": "whales corner the supply,",
+   "start": 4.447,
+   "end": 5.909
+  },
+  {
+   "text": "and stolen bags ride off into the sunset.",
+   "start": 5.933,
+   "end": 8.475
+  },
+  {
+   "text": "Compliance Curve is a launch preset for OpenFour where only verified wallets can hold the token.",
+   "start": 9.288,
+   "end": 14.861
+  },
+  {
+   "text": "And the rules live in the token contract, not on this website.",
+   "start": 15.186,
+   "end": 18.669
+  }
+ ]
+}

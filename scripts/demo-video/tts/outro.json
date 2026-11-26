@@ -1,0 +1,25 @@
+{
+ "duration": 11.656417,
+ "cues": [
+  {
+   "text": "Graduation to an open DEX is switched off, so the rules never stop applying.",
+   "start": 0.0,
+   "end": 4.052
+  },
+  {
+   "text": "It's live on BSC testnet, against the real OpenFour Core.",
+   "start": 4.435,
+   "end": 8.139
+  },
+  {
+   "text": "Compliance Curve.",
+   "start": 8.58,
+   "end": 9.59
+  },
+  {
+   "text": "No more meme Wild West.",
+   "start": 9.799,
+   "end": 11.656
+  }
+ ]
+}

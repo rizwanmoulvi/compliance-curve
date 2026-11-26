@@ -1,0 +1,40 @@
+{
+  "name": "compliance-curve",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Compliance Curve: an OpenFour launch mechanism with ERC-3643 identity and on-chain transfer compliance.",
+  "license": "MIT",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "node": "hardhat node",
+    "local:up": "hardhat run scripts/local-up.ts --network localhost",
+    "demo:local": "hardhat run scripts/demo.ts --network localhost",
+    "deploy:compliance": "hardhat run scripts/deploy-compliance.ts --network bsctestnet",
+    "register:preset": "hardhat run scripts/register-preset.ts --network bsctestnet",
+    "create:token": "hardhat run scripts/create-token.ts --network bsctestnet",
+    "seed:investors": "hardhat run scripts/seed-investors.ts --network bsctestnet",
+    "smoke:testnet": "hardhat run scripts/smoke-testnet.ts --network bsctestnet",
+    "export:abis": "hardhat run scripts/export-abis.ts",
+    "frontend:dev": "npm --prefix frontend run dev",
+    "demo": "hardhat run scripts/demo.ts",
+    "sellout:testnet": "hardhat run scripts/sellout-migrate-testnet.ts --network bsctestnet",
+    "export:records": "hardhat run scripts/export-records.ts --network bsctestnet"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "@types/chai": "^4.3.16",
+    "@types/mocha": "^10.0.7",
+    "@types/node": "^20.14.0",
+    "hardhat": "^2.22.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.5.0"
+  },
+  "dependencies": {
+    "@onchain-id/solidity": "2.2.1",
+    "@openzeppelin/contracts": "4.9.6",
+    "@openzeppelin/contracts-upgradeable": "4.9.6",
+    "@tokenysolutions/t-rex": "4.1.6",
+    "dotenv": "^16.4.5"
+  }
+}
