@@ -56,7 +56,7 @@ FORK_JSON=/path/to/fork-deploy/out/fork-deployment.json npm run register:preset
 ```
 
 - Reuses the fork's `VAULT_BASIC` and `CURVE_BONDING` modules.
-- Deploys our modules and calls `Registry.upsertModule` for `module.token.compliance`, `module.trade.compliance`, `module.data.compliance` and `module.migrate.compliance_locked`.
+- Deploys our modules and calls `Registry.upsertModule` for `module.token.compliance`, `module.trade.compliance`, `module.data.compliance` and `module.migrate.compliance_settlement`. (The first deployment registered `module.migrate.compliance_locked`; `scripts/upgrade-migrate-testnet.ts` switched the preset to the settlement module.)
 - Deploys `ComplianceToken` and calls `upsertTokenImpl(keccak256("token.compliance"))`.
 - Deploys the validator bound to the step-1 identity registry and the fork's WBNB, then calls `upsertPreset`.
 - Copies the bondingV1 FeeRouter config to the new preset if one is active.
@@ -118,7 +118,8 @@ Connect a browser wallet on BSC Testnet. Only the fork owner (`Core.signer`) can
 | ComplianceTokenModule | [`0x3A4126251d2Ac51B2186dC9A552D578B11C492aB`](https://testnet.bscscan.com/address/0x3A4126251d2Ac51B2186dC9A552D578B11C492aB) |
 | ComplianceTradeModule | [`0xB761ab032908f207c78c8ed7E98771dB024f6E8F`](https://testnet.bscscan.com/address/0xB761ab032908f207c78c8ed7E98771dB024f6E8F) |
 | ComplianceCustomDataModule | [`0xfAeE5565937961C55d20d030b3E906a48F62C43D`](https://testnet.bscscan.com/address/0xfAeE5565937961C55d20d030b3E906a48F62C43D) |
-| ComplianceLockedMigrateModule | [`0x9B7A172A4954043d757147fFa9b4909c3C6f7be2`](https://testnet.bscscan.com/address/0x9B7A172A4954043d757147fFa9b4909c3C6f7be2) |
+| ComplianceSettlementMigrateModule (current) | [`0xe6c3BAcF5BC898d6253f66dB0793DD186f16d157`](https://testnet.bscscan.com/address/0xe6c3BAcF5BC898d6253f66dB0793DD186f16d157), preset switched in [`0x87f08043…`](https://testnet.bscscan.com/tx/0x87f08043208d7f09df029b418a792ecbd5386cb82b79569805f9d05efa157e08) |
+| ComplianceLockedMigrateModule (legacy) | [`0x9B7A172A4954043d757147fFa9b4909c3C6f7be2`](https://testnet.bscscan.com/address/0x9B7A172A4954043d757147fFa9b4909c3C6f7be2) |
 | IdentityRegistry | [`0x6C3181505f7AB4a31D7361E2a5F7e760C43b3B5B`](https://testnet.bscscan.com/address/0x6C3181505f7AB4a31D7361E2a5F7e760C43b3B5B) |
 | IdentityRegistryStorage | [`0xD311B1c8bBd9353Bd38C97A05e41cBd0123e51aE`](https://testnet.bscscan.com/address/0xD311B1c8bBd9353Bd38C97A05e41cBd0123e51aE) |
 | TrustedIssuersRegistry | [`0x68a67B3749Da855b60351B24DF5bcc5b23A7416d`](https://testnet.bscscan.com/address/0x68a67B3749Da855b60351B24DF5bcc5b23A7416d) |
@@ -144,7 +145,7 @@ Addresses are also in `deployments/bsc-testnet.json`, `deployments/openfour-fork
 
 | Environment | Result |
 | --- | --- |
-| Hardhat in-memory (`npm test`) | 57 passing |
+| Hardhat in-memory (`npm test`) | 58 passing |
 | Local node + frontend | All five pages exercised in a browser: buy, cap rejection, bypass revert, request, approve, freeze, restricted country, create, read-only dashboard |
 | **Anvil fork of BSC Testnet, real OpenFour Core** | Official `fork-deploy` → `deploy-compliance` → `register-preset` → `create-token` → `seed-investors` → `smoke-testnet`: all steps passed. Frontend in `bsctestnet` mode read the launch, trades and rules from the real Core |
 | **Public BSC Testnet (chain 97)** | Deployed 2026-11-26: official `fork-deploy` → all five scripts. Smoke test passed on-chain; frontend reads the live launch. Total cost ≈ 0.019 tBNB including 0.015 tBNB sent to demo investors |
@@ -153,7 +154,19 @@ Addresses are also in `deployments/bsc-testnet.json`, `deployments/openfour-fork
 
 Create, buy, sell and migrate on the real OpenFour Core, BSC Testnet. Machine-readable summary: [`records/tokens.json`](../records/tokens.json) (Workbench `tokens.json` format plus a `records` block per token), regenerated from chain logs by `npx hardhat run scripts/export-records.ts --network bsctestnet`.
 
-`scripts/sellout-migrate-testnet.ts` runs the end of the lifecycle on a small launch ("Sellout Probe", 1,000 of 1,250 tokens for sale, 0.002 tBNB raise, 600 per wallet):
+`scripts/sellout-migrate-testnet.ts` runs the end of the lifecycle on a small launch (1,000 of 1,250 tokens for sale, 600 per wallet). It was run twice.
+
+**With the settlement module (current preset):** "Settlement Probe" `0xDC3914aEdC73823e0Fb850AcdD9B715333730e74`, 0.001 tBNB raise.
+
+| Step | Result | Tx |
+| --- | --- | --- |
+| Create | SETTLE `0xDC3914aEdC73823e0Fb850AcdD9B715333730e74` | [`0xa384c06a…`](https://testnet.bscscan.com/tx/0xa384c06a5b5ad408889434dc7a15589ba9cbe89e073e40abb085571346855f2c) |
+| Buy 500 (investor A, verified) | Succeeded | [`0xd3dda4bd…`](https://testnet.bscscan.com/tx/0xd3dda4bdc98d1e675f5673f0cdaa19b3148ff3e1553c0fcd8676ea93e481ad18) |
+| Buy 500 (investor C, verified) | Sold out and settled in the same transaction: `MigrateExecuted` emitted, 0.000999… WBNB paid to the creator, vault quote 0, phase 3 (Migrated) | [`0xa6564ad7…`](https://testnet.bscscan.com/tx/0xa6564ad794ac8cc40c405eefc323bcb573356f499e9c0394411d3dd43ae8691b) |
+| Sell, and a second `Core.migrate`, after settlement | Rejected by Core (`CoreErrBadPhase`) | dry run |
+| Transfer to an unverified wallet after settlement | Rejected by the token (`ComplianceIdentityNotVerified`) | dry run |
+
+**With the legacy locked module (before the fix):** "Sellout Probe", 0.002 tBNB raise. This run is what showed the raise was stranded.
 
 | Step | Result | Tx |
 | --- | --- | --- |

@@ -54,19 +54,19 @@ export function PriceChart({ trades, current }: { trades: ActivityItem[]; curren
       >
         <defs>
           <linearGradient id="cc-area" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor="#c8973a" stopOpacity="0.45" />
-            <stop offset="100%" stopColor="#c8973a" stopOpacity="0.02" />
+            <stop offset="0%" style={{ stopColor: "var(--cc-brass)" }} stopOpacity="0.45" />
+            <stop offset="100%" style={{ stopColor: "var(--cc-brass)" }} stopOpacity="0.02" />
           </linearGradient>
         </defs>
         {[0.25, 0.5, 0.75].map((g) => (
-          <line key={g} x1={0} x2={W} y1={H * g} y2={H * g} stroke="#b8976a" strokeDasharray="2 6" vectorEffect="non-scaling-stroke" />
+          <line key={g} x1={0} x2={W} y1={H * g} y2={H * g} style={{ stroke: "var(--cc-rule)" }} strokeDasharray="2 6" vectorEffect="non-scaling-stroke" />
         ))}
         <path d={area} fill="url(#cc-area)" />
-        <path d={line} fill="none" stroke="#3b2517" strokeWidth={2.25} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+        <path d={line} fill="none" style={{ stroke: "var(--cc-saddle)" }} strokeWidth={2.25} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
         {hover !== null && (
           <>
-            <line x1={x(hover)} x2={x(hover)} y1={0} y2={H} stroke="#8a6a45" vectorEffect="non-scaling-stroke" />
-            <circle cx={x(hover)} cy={y(points[hover].p)} r={4} fill={points[hover].isBuy ? "#4f6a32" : "#8e2a1b"} stroke="#3b2517" strokeWidth={1.5} />
+            <line x1={x(hover)} x2={x(hover)} y1={0} y2={H} style={{ stroke: "var(--cc-rule-strong)" }} vectorEffect="non-scaling-stroke" />
+            <circle cx={x(hover)} cy={y(points[hover].p)} r={4} style={{ fill: points[hover].isBuy ? "var(--cc-sage)" : "var(--cc-oxblood)", stroke: "var(--cc-saddle)" }} strokeWidth={1.5} />
           </>
         )}
       </svg>

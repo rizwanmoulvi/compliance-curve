@@ -5,7 +5,7 @@
  *     npx hardhat run scripts/register-preset.ts --network bsctestnet
  *
  * - Reuses the fork's VAULT_BASIC and CURVE_BONDING modules (no custom vault or curve).
- * - Deploys and upserts: token impl (token.compliance), token / trade / custom-data / locked-migrate modules.
+ * - Deploys and upserts: token impl (token.compliance), token / trade / custom-data / settlement-migrate modules.
  * - Deploys ComplianceCurvePresetValidator bound to the identity registry from step 1, then upsertPreset.
  * - Copies the fork's bondingV1 FeeRouter config to the new preset when present (as the starter's register.js does).
  * - Writes deployments/bsc-testnet.json and frontend/src/config/deployment.bsctestnet.json.
@@ -57,7 +57,7 @@ async function main() {
   };
   const token = await register("ComplianceTokenModule", PRESET_TAGS.tokenModule, KIND.token);
   const trade = await register("ComplianceTradeModule", PRESET_TAGS.trade, KIND.trade);
-  const migrate = await register("ComplianceLockedMigrateModule", PRESET_TAGS.migrate, KIND.migrate);
+  const migrate = await register("ComplianceSettlementMigrateModule", PRESET_TAGS.migrate, KIND.migrate);
   const customData = await register("ComplianceCustomDataModule", PRESET_TAGS.customData, KIND.customData);
 
   const tokenImplId = moduleKey(PRESET_TAGS.tokenImpl);
@@ -72,7 +72,7 @@ async function main() {
   await (await registry.upsertPreset({
     id: presetId,
     name: "Compliance Curve",
-    description: "Permissioned bonding-curve launch: ERC-3643 identity checks on every transfer; migration disabled.",
+    description: "Permissioned bonding-curve launch: ERC-3643 identity checks on every transfer; a sold-out launch settles (raise to creator, no DEX pool).",
     version: VERSION,
     active: true,
     createEnabled: true,

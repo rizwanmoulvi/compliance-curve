@@ -29,7 +29,7 @@ creator ── encode CreateTokenArgs (tokenParams = ComplianceConfig, tradePara
         ── Core.createToken(args, sig)
               ├─ ComplianceCurvePresetValidator.validate(...)      reject bad configs
               ├─ clone ComplianceToken; ComplianceTokenModule.createToken → initializeCompliance
-              ├─ init vault, curve, ComplianceTradeModule, custom data, locked migrate
+              ├─ init vault, curve, ComplianceTradeModule, custom data, settlement migrate
               └─ emit TokenCreated(..., encodedTags)
 ```
 

@@ -155,7 +155,7 @@ export default function CreateLaunch() {
               <Field label="Raise target (BNB)" hint="Quote raised if the whole allocation sells." error={errors.raiseAmount}><input className="cc-input num" value={f.raiseAmount} onChange={set("raiseAmount")} /></Field>
               <Field label="Quote asset" hint="One quote asset in the MVP."><input className="cc-input" value={`WBNB (${short(deployment?.contracts.wbnb)})`} disabled /></Field>
             </div>
-            <p className="mt-3 text-xs">Curve: the standard OpenFour bonding curve (reused, no parameters). Graduation is disabled for permissioned tokens.</p>
+            <p className="mt-3 text-xs">Curve: the standard OpenFour bonding curve (reused, no parameters). When the sale sells out, the launch settles: the raise is paid to you and no DEX pool is created.</p>
           </Panel>
 
           <Panel title="3. Compliance rules" brand>
@@ -219,7 +219,7 @@ export default function CreateLaunch() {
             <Row label="Wallet cap">{num(f.maxBalance) > 0n ? fmt(num(f.maxBalance), 18, 0) : "None"}</Row>
             <Row label="Holder cap">{f.maxHolders === "0" ? "None" : f.maxHolders}</Row>
             <Row label="Transfers">{f.transferPolicy === 1 ? "Locked" : "Permissioned"}</Row>
-            <Row label="Modules">token.compliance, trade.compliance, data.compliance, migrate.compliance_locked</Row>
+            <Row label="Modules">token.compliance, trade.compliance, data.compliance, migrate.compliance_settlement</Row>
             <Row label="Create fee">0 (gas only)</Row>
             <div className="mt-4 space-y-3">
               {address && coreSigner.data && !isSigner && (

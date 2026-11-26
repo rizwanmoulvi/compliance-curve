@@ -1,0 +1,6 @@
+node_modules
+dist
+src/config/deployment.local.json
+scripts
+.env*
+!.env.example

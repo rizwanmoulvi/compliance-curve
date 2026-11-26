@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./styles/frontier.css";
+@import "./styles/official.css";
 
 /* Theme tokens exposed to Tailwind. Names are semantic so components stay theme-agnostic. */
 @theme inline {

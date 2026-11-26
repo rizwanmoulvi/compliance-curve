@@ -1,7 +1,7 @@
 {
   "id": "compliance-curve",
   "name": "Compliance Curve",
-  "description": "Permissioned bonding-curve launch: ERC-3643 identity checks on every transfer; migration disabled.",
+  "description": "Permissioned bonding-curve launch: ERC-3643 identity checks on every transfer; a sold-out launch settles (raise to creator, no DEX pool).",
   "version": "1.0.0",
   "validator": {
     "contract": "ComplianceCurvePresetValidator",
@@ -20,7 +20,7 @@
     "vault": { "reuse": "fork", "keySource": "VAULT_BASIC" },
     "curve": { "reuse": "fork", "keySource": "CURVE_BONDING" },
     "trade": { "contract": "ComplianceTradeModule", "keySource": "module.trade.compliance" },
-    "migrate": { "contract": "ComplianceLockedMigrateModule", "keySource": "module.migrate.compliance_locked" },
+    "migrate": { "contract": "ComplianceSettlementMigrateModule", "keySource": "module.migrate.compliance_settlement" },
     "customData": { "contract": "ComplianceCustomDataModule", "keySource": "module.data.compliance" }
   },
   "create": {

@@ -1,6 +1,6 @@
 # Demo video
 
-Produces `media/compliance-curve-demo.mp4`: the local demo flow clicked through in Chrome, with an ElevenLabs voiceover and burned-in captions.
+Produces `media/compliance-curve-demo.mp4`: the local demo flow clicked through in Chrome, with an ElevenLabs voiceover and burned-in captions. The flow: verified buy, cap and transfer rejections, verification and approval, a restricted country, creating a small launch, selling it out so it settles, and switching to the official OpenFour look. Scenes and narration are in `scenes.json`.
 
 1. Local stack running: `npx hardhat node`, `npm run local:up`, `npm --prefix frontend run dev` (port 5173), on a clean chain.
 2. `tts.py`: narration per scene from `scenes.json` (Roger voice). Needs `ELEVEN_LABS_API` in the environment (`set -a; source .env; set +a`). Existing clips in `tts/` are reused; pass scene ids to regenerate only those.

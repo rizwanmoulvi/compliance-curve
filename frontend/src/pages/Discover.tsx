@@ -15,7 +15,7 @@ const LAWS = [
   { title: "Restricted countries stay out", body: "Each launch can bar wallets registered in listed countries." },
   { title: "No whales, no crowds", body: "Caps on tokens per wallet and on the number of holders." },
   { title: "The sheriff can step in", body: "Compliance agents can freeze a wallet or pause trading." },
-  { title: "Nobody skips town", body: "Graduation to an open DEX is off, so the rules never stop applying." },
+  { title: "Nobody skips town", body: "No open DEX at the end. A sold-out launch settles, the raise goes to the creator, and the rules keep applying." },
 ];
 
 /** The usual meme-launch outlaws, and the rule in the token contract that keeps each one out. */
@@ -53,14 +53,14 @@ function WantedBoard() {
         {OUTLAWS.map((o, i) => (
           <li
             key={o.name}
-            className="cc-paper-grain relative border-2 border-saddle bg-paper px-5 pb-5 pt-6 shadow-[4px_4px_0_var(--cc-saddle)]"
+            className="cc-poster cc-paper-grain relative border-2 border-saddle bg-paper px-5 pb-5 pt-6 shadow-[4px_4px_0_var(--cc-saddle)]"
             style={{ transform: `rotate(${[-0.8, 0.5, -0.3][i]}deg)` }}
           >
             <span className="absolute left-1/2 top-2 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-saddle" aria-hidden />
             <div className="text-center font-display text-[40px] leading-none text-saddle">Wanted</div>
             <div className="mt-1 text-center text-sm text-muted">for crimes against fair launches</div>
             <div className="mx-auto mt-4 border-y-2 border-saddle py-3">
-              <img src={o.art} alt="" width={200} height={180} className="mx-auto h-auto w-full max-w-[220px]" />
+              <img src={o.art} alt="" width={200} height={180} className="cc-art mx-auto h-auto w-full max-w-[220px]" />
             </div>
             <h3 className="mt-4 text-center font-display text-[24px] leading-tight text-saddle">{o.name}</h3>
             <p className="mt-2 text-[15px] text-text">{o.crime}</p>
@@ -79,7 +79,7 @@ function WantedBoard() {
 
 function Horizon() {
   return (
-    <div className="relative left-1/2 -my-2 w-screen -translate-x-1/2" aria-hidden>
+    <div className="cc-art relative left-1/2 -my-2 w-screen -translate-x-1/2" aria-hidden>
       <img src={desert} alt="" className="block h-[clamp(120px,16vw,230px)] w-full object-cover object-right-bottom" />
     </div>
   );
@@ -141,7 +141,7 @@ function LaunchCard({ l, s }: { l: Launch; s?: LaunchState }) {
   return (
     <Link
       to={`/token/${l.token}`}
-      className="cc-panel group block text-text no-underline transition-colors hover:border-saddle hover:bg-[#f8ecd2]"
+      className="cc-panel group block text-text no-underline transition-colors hover:border-saddle hover:bg-shade"
       aria-label={`${l.name} (${l.symbol})`}
     >
       <div className="flex items-start gap-3">

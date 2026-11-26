@@ -55,7 +55,7 @@ async function main() {
   const migrations = await getLogsChunked({ address: d.core, topics: [iface.getEvent("MigrateExecuted")!.topicHash, presetTopic] }, from, latest);
   console.log(`blocks ${from}..${latest}: ${created.length} created, ${trades.length} trades, ${migrations.length} migrations`);
 
-  const probe = d.selloutProbe;
+  const probes = [d.selloutProbe, d.settlementProbe].filter(Boolean);
   const tokens = [];
   for (const log of created) {
     const ev = iface.parseLog(log)!;
@@ -78,8 +78,20 @@ async function main() {
         };
       }),
     );
-    const migrateRows = migrations.filter(mine).map((l) => ({ block: l.blockNumber, txHash: l.transactionHash, explorer: SCAN + l.transactionHash }));
-    const isProbe = probe && probe.token.toLowerCase() === token.toLowerCase();
+    const migrateRows = migrations.filter(mine).map((l) => {
+      const a = iface.parseLog(l)!.args;
+      const [recipient, quoteAmount, unsoldTokens] = ethers.AbiCoder.defaultAbiCoder().decode(["address", "uint256", "uint256"], a.encodedMigratedData);
+      return {
+        type: "settlement", block: l.blockNumber, txHash: l.transactionHash, explorer: SCAN + l.transactionHash,
+        totalRaised: formatEther(a.totalRaised), paidTo: recipient, quotePaid: formatEther(quoteAmount), unsoldTokensLockedInVault: formatEther(unsoldTokens),
+      };
+    });
+    const probe = probes.find((p: any) => p.token.toLowerCase() === token.toLowerCase());
+    const isProbe = Boolean(probe);
+    const migrateTag = await ethers.provider
+      .call({ to: ev.args.migrateModule, data: new ethers.Interface(["function descriptor() view returns (bytes8,string,string)"]).encodeFunctionData("descriptor") })
+      .then((r) => new ethers.Interface(["function descriptor() view returns (bytes8,string,string)"]).decodeFunctionResult("descriptor", r)[1] as string)
+      .catch(() => "unknown");
     tokens.push({
       tokenAddress: token,
       name: ev.args.name,
@@ -96,11 +108,15 @@ async function main() {
         buys: tradeRows.filter((r) => r.side === "buy"),
         sells: tradeRows.filter((r) => r.side === "sell"),
         migrate: {
-          policy: "disabled: ComplianceLockedMigrateModule.evaluate always returns canMigrate = false",
+          module: migrateTag,
+          policy: migrateTag === "module.migrate.compliance_settlement"
+            ? "settles when sold out: raise paid to the creator, no DEX pool, unsold tokens stay locked in the vault"
+            : "legacy locked module: never migrates (launch created before the settlement fix)",
           migrateExecutedEvents: migrateRows,
-          ...(isProbe && probe.migrate
+          ...(isProbe && (probe.migrate || probe.settlement)
             ? {
-                attempt: { ...probe.migrate, explorer: SCAN + probe.migrate.tx },
+                ...(probe.migrate ? { attempt: { ...probe.migrate, explorer: SCAN + probe.migrate.tx } } : {}),
+                ...(probe.settlement ? { settlement: { ...probe.settlement, explorer: SCAN + probe.settlement.tx }, migrateAgain: probe.migrateAgain } : {}),
                 soldOut: probe.soldOut,
                 sellAfterSellout: probe.sellAfterSellout,
                 transferToUnverifiedAfterSellout: probe.transferToUnverifiedAfterSellout,
@@ -121,7 +137,7 @@ async function main() {
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify(out, null, 2) + "\n");
   for (const t of tokens) {
-    console.log(`${t.symbol} ${t.tokenAddress}: ${t.records.buys.length} buys, ${t.records.sells.length} sells, ${t.records.migrate.migrateExecutedEvents.length} migrations${t.records.migrate.attempt ? `, migrate attempt: ${t.records.migrate.attempt.result}` : ""}`);
+    console.log(`${t.symbol} ${t.tokenAddress}: ${t.records.buys.length} buys, ${t.records.sells.length} sells, ${t.records.migrate.migrateExecutedEvents.length} migrations${(t.records.migrate as any).attempt ? `, migrate attempt: ${(t.records.migrate as any).attempt.result}` : ""}`);
   }
   console.log("wrote", path.relative(process.cwd(), OUT));
 }

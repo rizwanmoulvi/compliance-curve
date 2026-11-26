@@ -40,12 +40,14 @@ export const timeAgo = (ts: number) => {
   return `${Math.floor(s / 86400)}d ago`;
 };
 
-export const PHASES = ["Created", "Trading", "Migrate pending", "Migrated", "Terminal", "Sold out"] as const;
+// Phase 3 is OpenFour "Migrated"; for Compliance Curve that means the launch settled (raise to creator, no pool).
+export const PHASES = ["Created", "Trading", "Settling", "Settled", "Terminal", "Sold out"] as const;
 
 /** Quote amounts: fixed decimals normally, significant digits when tiny (testnet raises can be dust). */
 export function bnb(v: bigint | undefined, maxFrac = 4): string {
   if (v === undefined) return "—";
   if (v === 0n) return "0";
   const n = Number(formatUnits(v, 18));
-  return n < 10 ** -maxFrac ? n.toPrecision(3) : fmt(v, 18, maxFrac);
+  // Rounded, not truncated: a 0.000999… raise reads 0.001, not 0.0009.
+  return n < 10 ** -maxFrac ? n.toPrecision(3) : n.toLocaleString("en-US", { maximumFractionDigits: maxFrac });
 }

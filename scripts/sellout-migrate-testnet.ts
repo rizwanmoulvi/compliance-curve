@@ -2,11 +2,14 @@
  * BSC Testnet: prove the full lifecycle on the real OpenFour Core, including migration.
  *
  * Creates a small Compliance Curve launch (1,000 of 1,250 tokens for sale, the curve's 80% ratio, 0.002 BNB raise, 600 per wallet),
- * has two verified investors buy it out, then calls Core.migrate as a real transaction. The locked
- * migrate module answers "cannot migrate": on the real Core that makes migrate a silent no-op (no
- * MigrateExecuted event, vault stays SoldOut, nothing moves); a revert would also count as locked.
- * Results go to deployments/bsc-testnet.json under `selloutProbe` (the demo token is untouched).
+ * has two verified investors buy it out, then checks what the launch's migrate module did:
+ * - settlement module (current preset): the buy that sells out settles it. Core emits MigrateExecuted,
+ *   the vault's raise goes to the creator, and the phase becomes Migrated.
+ * - locked module (launches created before the fix): Core.migrate is sent as a real transaction and is a
+ *   silent no-op on the real Core (no MigrateExecuted, vault unchanged), i.e. the raise is stranded.
+ * Results go to deployments/bsc-testnet.json under PROBE_KEY (default `selloutProbe`); the demo token is untouched.
  * PROBE_TOKEN=<address> reruns only the post-sell-out checks against an existing probe.
+ * NAME, SYMBOL and RAISE (BNB) override the launch.
  *
  *   set -a; source .env; source .env.investors; set +a
  *   npx hardhat run scripts/sellout-migrate-testnet.ts --network bsctestnet
@@ -64,8 +67,12 @@ async function main() {
   let token: string;
   let vault: any;
   let probe: Record<string, any>;
+  const PROBE_KEY = process.env.PROBE_KEY || "selloutProbe";
+  const save = () => writeDeployment({ [PROBE_KEY]: probe });
+  const quote = new ethers.Contract(wbnb, ERC20_ABI, ethers.provider);
+  let lastBuyRc: any;
   if (process.env.PROBE_TOKEN) {
-    probe = d.selloutProbe;
+    probe = d[PROBE_KEY];
     if (!probe || probe.token.toLowerCase() !== process.env.PROBE_TOKEN.toLowerCase()) throw new Error("PROBE_TOKEN does not match selloutProbe.token");
     token = probe.token;
     vault = new ethers.Contract(probe.vault, VAULT_ABI, ethers.provider);
@@ -77,12 +84,12 @@ async function main() {
     requestId: BigInt(Date.now()) * 1000n,
     presetId: BigInt(d.presetId),
     validTimestamp: BigInt(block!.timestamp + 1800),
-    name: "Sellout Probe",
-    symbol: "PROBE",
+    name: process.env.NAME || "Sellout Probe",
+    symbol: process.env.SYMBOL || "PROBE",
     tokenUri: "",
     maxSupply: parseEther("1250"),
     saleAmount: parseEther("1000"),
-    raiseAmount: parseEther("0.002"),
+    raiseAmount: parseEther(process.env.RAISE || "0.002"),
     quoteAsset: wbnb,
     createFee: 0n,
     curveParams: "0x",
@@ -103,9 +110,9 @@ async function main() {
   if (!ev) throw new Error("TokenCreated not found");
   token = ev.args.token;
   vault = new ethers.Contract(ev.args.vault, VAULT_ABI, ethers.provider);
-  probe = { token, vault: ev.args.vault, createTx: createRc!.hash, buys: [] as any[] };
-  writeDeployment({ selloutProbe: probe });
-  console.log(`✓ created PROBE ${token} (tx ${createRc!.hash})`);
+  probe = { token, name: ev.args.name, symbol: ev.args.symbol, vault: ev.args.vault, migrateModule: ev.args.migrateModule, createTx: createRc!.hash, buys: [] as any[] };
+  save();
+  console.log(`✓ created ${ev.args.symbol} ${token} (tx ${createRc!.hash}), migrate module ${ev.args.migrateModule}`);
 
   // 2. Two verified investors buy the whole sale (500 each, under the 600 per-wallet cap).
   const tools = new ethers.Contract(toolsAddr, TOOLS_ABI, ethers.provider);
@@ -118,13 +125,14 @@ async function main() {
     } catch (e) {
       console.log(`✗ ${label} buy 500 would revert: ${reason(e)}; stopping before spending gas`);
       probe.stoppedAt = { step: `buy ${label}`, reason: reason(e) };
-      writeDeployment({ selloutProbe: probe });
+      save();
       process.exitCode = 1;
       return;
     }
-    const rc = await (await core(w).buy(token, amount, maxPay, 0, "0x", { ...ov, value: maxPay })).wait();
+    const rc = await (await core(w).buy(token, amount, maxPay, 0, "0x", { ...ov, value: maxPay, gasLimit: 1_500_000n })).wait();
+    lastBuyRc = rc;
     probe.buys.push({ trader: w.address, amount: "500", tx: rc!.hash });
-    console.log(`✓ ${label} bought 500 PROBE, paid ≈ ${formatEther(est.userPays)} BNB (tx ${rc!.hash})`);
+    console.log(`✓ ${label} bought 500 ${probe.symbol ?? "PROBE"}, paid ≈ ${formatEther(est.userPays)} BNB (tx ${rc!.hash})`);
   }
   }
 
@@ -146,17 +154,47 @@ async function main() {
     console.log(`✓ sell after sell-out rejected: ${reason(e)}`);
   }
 
-  // 4. Migrate as a real transaction. Locked means: it reverts, or it emits no MigrateExecuted and moves nothing.
-  const quote = new ethers.Contract(wbnb, ERC20_ABI, ethers.provider);
+  const migrateIface = new Interface([MIGRATE_EVENT]);
+  const hasMigrateEvent = (r: any) => (r?.logs ?? []).some((l: any) => { try { return migrateIface.parseLog(l)?.name === "MigrateExecuted"; } catch { return false; } });
   const tok = new ethers.Contract(token, ERC20_ABI, ethers.provider);
+
+  if (phase === "3") {
+    // 4a. Settlement module: the buy that sold out also settled the launch.
+    const settledQuote = (r: any) => {
+      for (const l of r.logs ?? []) {
+        try {
+          const p = migrateIface.parseLog(l);
+          if (p?.name === "MigrateExecuted") return formatEther(ethers.AbiCoder.defaultAbiCoder().decode(["address", "uint256", "uint256"], p.args.encodedMigratedData)[1]);
+        } catch { /* not ours */ }
+      }
+      return "unknown";
+    };
+    probe.settlement = {
+      tx: lastBuyRc?.hash ?? probe.settlement?.tx,
+      migrateExecutedEmitted: lastBuyRc ? hasMigrateEvent(lastBuyRc) : probe.settlement?.migrateExecutedEmitted,
+      creator: signer.address,
+      // From MigrateExecuted: the creator's balance change can also include protocol fees when the creator is the fork's fee recipient.
+      quotePaidToCreator: lastBuyRc ? settledQuote(lastBuyRc) : probe.settlement?.quotePaidToCreator,
+      vaultAfter: { tokens: formatEther(await tok.balanceOf(vault.target)), quote: formatEther(await quote.balanceOf(vault.target)), phase },
+      result: "settled: raise paid to creator, no pool, unsold tokens locked in vault",
+    };
+    console.log(`✓ settled in the sell-out buy ${probe.settlement.tx}: creator paid ${probe.settlement.quotePaidToCreator} WBNB, vault quote now ${probe.settlement.vaultAfter.quote}`);
+    try {
+      await core(A).migrate.staticCall(token);
+      probe.migrateAgain = "allowed (unexpected)";
+    } catch (e) {
+      probe.migrateAgain = `rejected: ${reason(e)}`;
+      console.log(`✓ second migrate rejected: ${reason(e)}`);
+    }
+  } else {
+  // 4b. Locked module: migrate as a real transaction. Locked means: it reverts, or it emits no MigrateExecuted and moves nothing.
   const before = { tokens: await tok.balanceOf(vault.target), quote: await quote.balanceOf(vault.target), phase };
   let dryRun = "succeeded";
   try { await core(A).migrate.staticCall(token); } catch (e) { dryRun = `reverted: ${reason(e)}`; }
   const tx = await core(A).migrate(token, { ...ov, gasLimit: 400_000n });
   let rc: any;
   try { rc = await tx.wait(); } catch { rc = await ethers.provider.getTransactionReceipt(tx.hash); }
-  const migrateIface = new Interface([MIGRATE_EVENT]);
-  const migrated = (rc?.logs ?? []).some((l) => { try { return migrateIface.parseLog(l)?.name === "MigrateExecuted"; } catch { return false; } });
+  const migrated = hasMigrateEvent(rc);
   const after = { tokens: await tok.balanceOf(vault.target), quote: await quote.balanceOf(vault.target), phase: String(await vault.phase().catch(() => "unknown")) };
   const unchanged = before.tokens === after.tokens && before.quote === after.quote && before.phase === after.phase;
   const locked = rc?.status === 0 || (!migrated && unchanged);
@@ -171,6 +209,7 @@ async function main() {
   };
   console.log(`${locked ? "✓" : "✗"} migrate tx ${tx.hash}: ${probe.migrate.txStatus}, MigrateExecuted=${migrated}, vault unchanged=${unchanged}`);
   if (!locked) process.exitCode = 1;
+  }
 
   // 5. Tokens stay permissioned after the curve ends: transfer to an unverified wallet must fail.
   const unverified = process.env.INVESTOR_B_ADDRESS;
@@ -187,7 +226,7 @@ async function main() {
     }
   }
 
-  writeDeployment({ selloutProbe: probe });
+  save();
 }
 
 main().catch((e) => {

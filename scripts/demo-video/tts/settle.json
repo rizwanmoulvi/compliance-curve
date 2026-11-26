@@ -1,0 +1,30 @@
+{
+ "duration": 11.749297,
+ "cues": [
+  {
+   "text": "That buy sells out the curve,",
+   "start": 0.0,
+   "end": 1.869
+  },
+  {
+   "text": "and OpenFour Core runs our settlement module in the same transaction.",
+   "start": 2.113,
+   "end": 5.898
+  },
+  {
+   "text": "The raise goes to the creator,",
+   "start": 6.594,
+   "end": 8.162
+  },
+  {
+   "text": "and no DEX pool is created,",
+   "start": 8.185,
+   "end": 9.868
+  },
+  {
+   "text": "so the token stays permissioned.",
+   "start": 9.892,
+   "end": 11.749
+  }
+ ]
+}

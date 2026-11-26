@@ -3,7 +3,7 @@ import { useAccount } from "wagmi";
 import type { Address } from "viem";
 import { ArrowLeft, Lock, ShieldCheck, Snowflake } from "lucide-react";
 import { deployment } from "../config";
-import { useActivity, useHolding, useIdentity, useLaunch, useLaunchState, useTradeConfig } from "../hooks/data";
+import { useActivity, useHolding, useIdentity, useLaunch, useLaunchState, useMigratePolicy, useTradeConfig } from "../hooks/data";
 import { TradePanel } from "../components/TradePanel";
 import { PriceChart } from "../components/PriceChart";
 import { Activity } from "../components/Activity";
@@ -20,6 +20,7 @@ export default function TokenPage() {
   const identity = useIdentity(address);
   const activity = useActivity(launch);
   const tradeCfg = useTradeConfig(launch);
+  const migrate = useMigratePolicy(launch);
 
   if (isLoading) return <div className="flex items-center gap-2 text-sm"><Spinner /> Loading launch…</div>;
   if (!launch) return <Empty>No Compliance Curve launch at {tokenParam}. <Link to="/">Back to launches</Link></Empty>;
@@ -65,6 +66,13 @@ export default function TokenPage() {
         </div>
       </div>
 
+      {s?.phase === 3 && migrate.data?.settles && (
+        <SuccessNotice>
+          <strong>Sold out and settled.</strong> The {bnb(s.totalRaised)} BNB raise was paid to the creator by the settlement module, in the
+          buy that sold out. There is no DEX pool: the token still moves only between eligible wallets.
+        </SuccessNotice>
+      )}
+
       <div className="grid gap-5 lg:grid-cols-[1fr_380px]">
         <div className="min-w-0 space-y-5">
           <Panel title="Price">
@@ -81,7 +89,7 @@ export default function TokenPage() {
             <Row label="Curve"><AddressLink address={launch.curve} /></Row>
             <Row label="Trade (ComplianceTradeModule)"><AddressLink address={launch.trade} /></Row>
             <Row label="Custom data"><AddressLink address={launch.customData} /></Row>
-            <Row label="Migrate (locked)"><AddressLink address={launch.migrate} /></Row>
+            <Row label={migrate.data?.settles ? "Migrate (settlement)" : "Migrate (legacy, locked)"}><AddressLink address={launch.migrate} /></Row>
             <Row label="Identity registry (ERC-3643)"><AddressLink address={cs?.identityRegistry} /></Row>
             <Row label="OpenFour Core"><AddressLink address={deployment?.contracts.core} /></Row>
             <Row label="Creator"><AddressLink address={launch.creator} /></Row>
@@ -139,7 +147,7 @@ export default function TokenPage() {
                     <Row label="Creator fee">{tradeCfg.data.buyFeeBps / 100}% buy, {tradeCfg.data.sellFeeBps / 100}% sell</Row>
                   </>
                 )}
-                <Row label="Graduation">Disabled until a compliant venue exists</Row>
+                <Row label="When sold out">{migrate.data?.settles ? "Settles: the raise goes to the creator, no DEX pool" : "Stays in the vault (launch created before settlement)"}</Row>
                 <Row label="Owner"><AddressLink address={cs.owner} /></Row>
               </div>
             ) : (

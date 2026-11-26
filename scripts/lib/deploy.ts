@@ -93,7 +93,7 @@ export async function deployLocalOpenFour(deployer: Signer, identityRegistry: st
     vault: await dep("StandardVault"),
     curve: await dep("LinearBondingCurveModule"),
     trade: await dep("ComplianceTradeModule"),
-    migrate: await dep("ComplianceLockedMigrateModule"),
+    migrate: await dep("ComplianceSettlementMigrateModule"),
     customData: await dep("ComplianceCustomDataModule"),
   };
   const validator = await dep("ComplianceCurvePresetValidator", [{
@@ -151,7 +151,7 @@ export async function createComplianceToken(
     vault: await ethers.getContractAt("StandardVault", rc.vault),
     trade: await ethers.getContractAt("ComplianceTradeModule", rc.tradeModule),
     customData: await ethers.getContractAt("ComplianceCustomDataModule", rc.customData),
-    migrate: await ethers.getContractAt("ComplianceLockedMigrateModule", rc.migrateModule),
+    migrate: await ethers.getContractAt("ComplianceSettlementMigrateModule", rc.migrateModule),
     curve: await ethers.getContractAt("LinearBondingCurveModule", rc.curveModule),
     tokenModule: await ethers.getContractAt("ComplianceTokenModule", rc.tokenModule),
   };

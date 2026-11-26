@@ -5,7 +5,7 @@
 - **Date:** 2026-11-26
 - **Commit:** working tree at submission (no commit hash yet)
 - **Result:** 1 High, 1 Medium, 4 Low, 4 Informational. No way found to move tokens to an ineligible wallet under the deployed preset settings (verification required, identity registry pinned).
-- **Status:** all findings open. None is fixed in the deployed testnet contracts.
+- **Status:** F3 (High) is fixed: `ComplianceSettlementMigrateModule` replaced the locked migrate module and is live on BSC Testnet. All other findings are open.
 
 ## Scope
 
@@ -18,6 +18,7 @@ In scope, read in full:
 | `contracts/modules/trade/ComplianceTradeModule.sol` | 235 |
 | `contracts/modules/data/ComplianceCustomDataModule.sol` | 97 |
 | `ComplianceLockedMigrateModule`, `ComplianceCurvePresetValidator` | — |
+| `ComplianceSettlementMigrateModule` (added as the F3 fix, after the review) | — |
 | `contracts/compliance/MockVerificationDesk.sol` (demo-only issuer) | 231 |
 
 Read as dependencies: the base `OpenFourToken`, `StandardVault`, `LocalOpenFourCore` (local stand-in), the OpenFour module interfaces, T-REX 4.1.6 and ONCHAINID 2.2.1.
@@ -27,7 +28,7 @@ Out of scope: OpenFour Core, Registry and Tools (closed source). Where findings 
 ## Method
 
 - Manual review of every in-scope function: access control, initialisation, every balance-moving path, accounting, fees, external calls, loops, signatures, validator rules.
-- 7 proof-of-concept tests, in [`poc/`](poc/), run against the local harness: `npx hardhat test audit/poc/poc.test.ts audit/poc/poc2.test.ts` (7 passing; each PoC asserts the issue exists).
+- 7 proof-of-concept tests, in [`poc/`](poc/), run against the local harness: `npx hardhat test audit/poc/poc.test.ts audit/poc/poc2.test.ts` (7 passing). Each asserts the issue exists, except F3, which now asserts the fix.
 - The project suite still passes (57 tests).
 - F3 additionally reproduced on the real OpenFour Core on BSC Testnet (`scripts/sellout-migrate-testnet.ts`).
 
@@ -35,7 +36,7 @@ Out of scope: OpenFour Core, Registry and Tools (closed source). Where findings 
 
 | ID | Title | Severity | Status |
 | --- | --- | --- | --- |
-| F3 | Raised quote locked in the vault after sell-out | High | Confirmed: PoC and on BSC Testnet |
+| F3 | Raised quote locked in the vault after sell-out | High | **Fixed** (settlement module; verified locally and on BSC Testnet) |
 | F1 | Desk revocation can be undone on linked wallets | Medium | Confirmed: PoC |
 | F2 | Country restrictions skipped for unregistered wallets when verification is off | Low | Confirmed: PoC |
 | F4 | Per-wallet caps multiply with extra wallets | Low | Confirmed: PoC |
@@ -46,7 +47,7 @@ Out of scope: OpenFour Core, Registry and Tools (closed source). Where findings 
 | F9 | Minor token issues | Informational | Confirmed by reading |
 | F10 | Operator and agent trust beyond what SECURITY.md lists | Informational | Confirmed by reading |
 
-### F3: Raised quote is locked in the vault after sell-out (High)
+### F3: Raised quote is locked in the vault after sell-out (High, fixed)
 
 Every launch that sells out loses access to its whole raise, and to the unsold `maxSupply - saleAmount` tokens. This is a design consequence of disabling migration, not an attack, but any eligible buyer can trigger it by buying the remainder.
 
@@ -57,6 +58,8 @@ Every launch that sells out loses access to its whole raise, and to the unsold `
 **On the real Core (BSC Testnet):** launch "Sellout Probe" `0x92b2652BAb34c8c53F6d2259D48B211F09DD285f` sold out after two buys. A sell was rejected with `CoreErrBadPhase`. `Core.migrate` ([`0x337f8175…`](https://testnet.bscscan.com/tx/0x337f8175957f2b4d82db37e3d5d911ad1d8bc7dc5e90da55eb0e0fa4b38ca83c)) succeeded as a no-op. The vault still holds 0.002 WBNB and 250 PROBE.
 
 **Recommended fix:** give the locked migrate module a controlled exit: in `executeMigration`, pay the raise to the creator or an escrow without creating a pool, and mark the launch Migrated. Alternatives are a holder redemption path or keeping sells open after SoldOut. Document the behaviour either way.
+
+**Fix applied:** `contracts/modules/migrate/ComplianceSettlementMigrateModule.sol` (`module.migrate.compliance_settlement`). `evaluate` allows migration only when sold out; `executeMigration` is Core-only, re-checks the token, its vault and the sold-out state, and pays the vault's whole quote balance to the creator. No pool is created. Unsold tokens stay in the vault, which cannot release them after the phase is Migrated (they are not sent to `0xdEaD` because the token only delivers to verified wallets). Tests: `test/OpenFourIntegration.test.ts` "migration (settlement)". On BSC Testnet the preset was switched to the new module, and "Settlement Probe" `0xDC3914aEdC73823e0Fb850AcdD9B715333730e74` settled inside the buy that sold it out ([`0xa6564ad7…`](https://testnet.bscscan.com/tx/0xa6564ad794ac8cc40c405eefc323bcb573356f499e9c0394411d3dd43ae8691b)): `MigrateExecuted` emitted, raise paid to the creator, vault quote 0. Residual: the two launches created before the fix keep the locked module; buyers now trust the creator with proceeds, as in any primary sale.
 
 ### F1: Desk revocation can be undone on linked wallets (Medium)
 

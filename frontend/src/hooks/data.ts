@@ -233,6 +233,23 @@ export function useTradeConfig(l?: Launch) {
   });
 }
 
+const descriptorAbi = [
+  { type: "function", name: "descriptor", stateMutability: "view", inputs: [], outputs: [{ type: "bytes8" }, { type: "string" }, { type: "string" }] },
+] as const;
+
+/** Which migrate module this launch was created with: settlement (current) or the legacy locked one. */
+export function useMigratePolicy(l?: Launch) {
+  return useQuery({
+    queryKey: ["migratePolicy", l?.migrate],
+    enabled: !!l,
+    staleTime: Infinity,
+    queryFn: async () => {
+      const r = await read<readonly [Hex, string, string]>(l!.migrate, descriptorAbi, "descriptor");
+      return { tag: r[1], settles: r[1] === "module.migrate.compliance_settlement" };
+    },
+  });
+}
+
 export interface Estimate {
   curveQuote: bigint;
   totalFee: bigint;

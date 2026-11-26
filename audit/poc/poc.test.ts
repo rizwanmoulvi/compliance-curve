@@ -85,7 +85,8 @@ describe("PoC", () => {
     expect(await l.token.balanceOf(f.investorB.address)).to.equal(parseEther("10"));
   });
 
-  it("F3: after sell-out, raised quote is stranded in the vault with no exit", async () => {
+  // F3 was fixed by ComplianceSettlementMigrateModule: this test now asserts nothing is stranded.
+  it("F3 (fixed): sell-out settles, the raise goes to the creator and nothing is stranded", async () => {
     const f = await baseFixture();
     const l = await createComplianceToken(f.openfour.core, f.creator, f.admin, {
       presetId: f.openfour.presetId, name: "Small", symbol: "SML",
@@ -94,14 +95,13 @@ describe("PoC", () => {
       compliance: { identityRegistry: await f.identity.identityRegistry.getAddress(), maxBalance: parseEther("600") },
     });
     const t = await l.token.getAddress();
+    const balanceOf = f.openfour.wbnb.getFunction("balanceOf");
+    const before = await balanceOf(f.creator.address);
     await buy(f, t, f.investorA, parseEther("500"));
     await buy(f, t, f.investorC, parseEther("500"));
-    expect(await l.vault.phase()).to.equal(5n);
-    const locked = await f.openfour.wbnb.getFunction("balanceOf")(await l.vault.getAddress());
-    console.log("      quote locked in vault:", ethers.formatEther(locked), "WBNB; tokens in vault:", ethers.formatEther(await l.token.balanceOf(await l.vault.getAddress())));
-    expect(locked).to.be.gt(0n);
-    await expect(sell(f, t, f.investorA, parseEther("1"))).to.be.revertedWithCustomError(f.openfour.core, "CoreErrBadPhase");
-    await expect(f.openfour.core.getFunction("migrate")(t)).to.be.revertedWithCustomError(f.openfour.core, "CoreErrBadPhase");
+    expect(await l.vault.phase()).to.equal(3n); // Migrated (settled), not stuck in SoldOut
+    expect(await balanceOf(await l.vault.getAddress())).to.equal(0n);
+    expect((await balanceOf(f.creator.address)) - before).to.equal(await l.vault.totalRaised());
   });
 
   it("F4: per-wallet caps: maxCumulativeBuy multiplied by a linked wallet of the same identity", async () => {

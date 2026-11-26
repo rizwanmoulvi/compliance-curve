@@ -21,3 +21,7 @@ scripts/demo-video/frames/
 scripts/demo-video/frames.json
 scripts/demo-video/frames.txt
 scripts/demo-video/timeline.json
+
+# vercel
+.vercel
+frontend/.vercel

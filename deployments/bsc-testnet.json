@@ -19,7 +19,7 @@
     ],
     "claimSigner": "0x1FD48274fCD9008Ec9155b2925da3F0eb4573605"
   },
-  "updatedAt": "2026-11-26T12:49:40.181Z",
+  "updatedAt": "2026-11-26T13:09:33.829Z",
   "registry": "0x1844285B5F2f7203338af6EFd5cAAEf00fbCfeF0",
   "core": "0xEd27A2F02768f8aE8A54c8515245194a85b86BBA",
   "tools": "0x1893037f61592BC1CA635585e7ca186aB75541C8",
@@ -40,9 +40,9 @@
       "keySource": "module.trade.compliance"
     },
     "migrate": {
-      "key": "0xb8115ac31ad941d682fecc93bbbbfb7097c73e8739794ca474dbcf3a78a75b32",
-      "impl": "0x9B7A172A4954043d757147fFa9b4909c3C6f7be2",
-      "keySource": "module.migrate.compliance_locked"
+      "key": "0x353983e286b6d452634e8ca0a53081397bfc6d1b82c8abb8d20012c4883e1b85",
+      "impl": "0xe6c3BAcF5BC898d6253f66dB0793DD186f16d157",
+      "keySource": "module.migrate.compliance_settlement"
     },
     "customData": {
       "key": "0xe11c663dea311205739ba3c0a2f984f5b6d2ced88488fcc18dbf441437c88cb4",
@@ -56,6 +56,11 @@
     "curve": {
       "key": "0x0e4ee145a2864ef2ac97032a3c00ed121816998110d1cf364770093ce952cb47",
       "impl": "0xf718359aB60213D5992dE0C320585BE81ee337A8"
+    },
+    "migrateLocked": {
+      "key": "0xb8115ac31ad941d682fecc93bbbbfb7097c73e8739794ca474dbcf3a78a75b32",
+      "impl": "0x9B7A172A4954043d757147fFa9b4909c3C6f7be2",
+      "keySource": "module.migrate.compliance_locked"
     }
   },
   "demoToken": "0x2c1bCBFEDFDd32193900907B44F503ea30917D9d",
@@ -96,6 +101,44 @@
       },
       "result": "locked: nothing migrated"
     },
+    "transferToUnverifiedAfterSellout": "rejected: ComplianceIdentityNotVerified(0xcDdB9D63279971C22aaE502e620FeA4A86F0F194)"
+  },
+  "migrateUpgradeTx": "0x87f08043208d7f09df029b418a792ecbd5386cb82b79569805f9d05efa157e08",
+  "settlementProbe": {
+    "token": "0xDC3914aEdC73823e0Fb850AcdD9B715333730e74",
+    "name": "Settlement Probe",
+    "symbol": "SETTLE",
+    "vault": "0xaEfCFcC70b91d5072800f029da1D38eeDC36EF93",
+    "migrateModule": "0x71c26f7B88db4cc7d4674fD572AC25Eba7FF3Bd4",
+    "createTx": "0xa384c06a5b5ad408889434dc7a15589ba9cbe89e073e40abb085571346855f2c",
+    "buys": [
+      {
+        "trader": "0xd4203556491ca920C6671946fEf98e2Ed23cD846",
+        "amount": "500",
+        "tx": "0xd3dda4bdc98d1e675f5673f0cdaa19b3148ff3e1553c0fcd8676ea93e481ad18"
+      },
+      {
+        "trader": "0xB4f184d4bD56B99a5479500A21AC561876C63663",
+        "amount": "500",
+        "tx": "0xa6564ad794ac8cc40c405eefc323bcb573356f499e9c0394411d3dd43ae8691b"
+      }
+    ],
+    "soldOut": true,
+    "vaultPhase": "3",
+    "sellAfterSellout": "rejected: CoreErrBadPhase()",
+    "settlement": {
+      "tx": "0xa6564ad794ac8cc40c405eefc323bcb573356f499e9c0394411d3dd43ae8691b",
+      "migrateExecutedEmitted": true,
+      "creator": "0x1FD48274fCD9008Ec9155b2925da3F0eb4573605",
+      "vaultAfter": {
+        "tokens": "250.0",
+        "quote": "0.0",
+        "phase": "3"
+      },
+      "result": "settled: raise paid to creator, no pool, unsold tokens locked in vault",
+      "quotePaidToCreator": "0.000999999999999998"
+    },
+    "migrateAgain": "rejected: CoreErrBadPhase()",
     "transferToUnverifiedAfterSellout": "rejected: ComplianceIdentityNotVerified(0xcDdB9D63279971C22aaE502e620FeA4A86F0F194)"
   }
 }

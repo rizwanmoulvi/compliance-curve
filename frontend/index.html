@@ -10,10 +10,21 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:title" content="Compliance Curve: no more meme Wild West" />
     <meta property="og:description" content="Permissioned meme launches on BNB Chain. Only verified wallets can trade, and the token contract enforces it." />
-    <meta property="og:image" content="/og.png" />
+    <meta property="og:image" content="https://compliance-curve.vercel.app/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      // Apply the saved look before first paint (frontier, or the OpenFour "official" look). ?look=official|frontier overrides.
+      (function () {
+        try {
+          var q = new URLSearchParams(location.search).get("look");
+          var look = q === "official" || q === "frontier" ? q : localStorage.getItem("cc-look");
+          if (q) localStorage.setItem("cc-look", q);
+          document.documentElement.dataset.look = look === "official" ? "official" : "frontier";
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -180,7 +180,7 @@ export function Progress({ value }: { value: number }) {
 export function Empty({ children, compact }: { children: ReactNode; compact?: boolean }) {
   return (
     <div className={`flex flex-col items-center gap-2 rounded-cc border-2 border-dashed border-line-strong text-center text-sm text-muted ${compact ? "p-4" : "p-6"}`}>
-      <img src={tumbleweed} alt="" width={compact ? 56 : 84} height={compact ? 51 : 77} />
+      <img src={tumbleweed} alt="" width={compact ? 56 : 84} height={compact ? 51 : 77} className="cc-art" />
       <div>{children}</div>
     </div>
   );

@@ -1,30 +1,45 @@
 {
- "duration": 15.27873,
+ "duration": 20.34068,
  "cues": [
   {
    "text": "Creators set their own rules: restricted countries,",
    "start": 0.0,
-   "end": 3.17
+   "end": 3.274
   },
   {
    "text": "wallet and holder caps,",
-   "start": 3.286,
-   "end": 4.818
+   "start": 3.355,
+   "end": 4.865
   },
   {
    "text": "transfer policy and trading limits.",
-   "start": 5.062,
-   "end": 7.036
+   "start": 5.108,
+   "end": 7.163
+  },
+  {
+   "text": "I'll make a small launch,",
+   "start": 7.86,
+   "end": 9.102
+  },
+  {
+   "text": "a thousand tokens for sale and six hundred per wallet,",
+   "start": 9.183,
+   "end": 11.993
+  },
+  {
+   "text": "so we can sell it out.",
+   "start": 12.016,
+   "end": 13.328
   },
   {
    "text": "One create call deploys the token with its compliance modules,",
-   "start": 7.988,
-   "end": 11.494
+   "start": 14.141,
+   "end": 17.624
   },
   {
-   "text": "reusing OpenFour's own vault and bonding curve.",
-   "start": 11.935,
-   "end": 15.279
+   "text": "on OpenFour's own vault and bonding curve.",
+   "start": 17.717,
+   "end": 20.341
   }
  ]
 }

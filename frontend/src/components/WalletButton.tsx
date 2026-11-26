@@ -54,7 +54,7 @@ export function WalletButton() {
           ) : isPending ? (
             "Connecting…"
           ) : (
-            "Connect wallet"
+            <span className="whitespace-nowrap">Connect<span className="hidden sm:inline"> wallet</span></span>
           )}
           <ChevronDown size={14} className="text-muted" />
         </button>

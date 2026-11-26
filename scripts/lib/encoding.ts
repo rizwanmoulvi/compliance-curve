@@ -7,7 +7,9 @@ export const PRESET_TAGS = {
   tokenImpl: "token.compliance",
   tokenModule: "module.token.compliance",
   trade: "module.trade.compliance",
-  migrate: "module.migrate.compliance_locked",
+  migrate: "module.migrate.compliance_settlement",
+  // Used by launches created before the settlement module (BNB DOGE, Sellout Probe on BSC Testnet).
+  migrateLocked: "module.migrate.compliance_locked",
   customData: "module.data.compliance",
   localCurve: "module.curve.linear_bonding_local",
 } as const;

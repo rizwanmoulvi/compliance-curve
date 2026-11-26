@@ -133,38 +133,67 @@ describe("OpenFour integration", () => {
     });
   });
 
-  describe("migration", () => {
-    it("is disabled: evaluate says no, executeMigration reverts, Core.migrate reverts", async () => {
-      const f = await loadFixture(launchedFixture);
-      const res = await f.migrate.evaluate({ token: await f.token.getAddress(), totalRaised: 0, remainingForSale: 0, soldOut: true, timestamp: 0 });
-      expect(res.canMigrate).to.equal(false);
-      await expect(
-        f.migrate.executeMigration({ vault: f.outsider.address, token: f.outsider.address, quoteAsset: f.outsider.address,
-          creator: f.outsider.address, totalRaised: 0, remainingForSale: 0, timestamp: 0 }, "0x"),
-      ).to.be.revertedWithCustomError(f.migrate, "ComplianceMigrationDisabled");
-      await expect(f.openfour.core.getFunction("migrate")(await f.token.getAddress())).to.be.revertedWithCustomError(
-        f.openfour.core, "CoreErrBadPhase",
-      );
-    });
-
-    it("selling out ends curve trading without graduating; transfers stay permissioned", async () => {
-      const base = await loadFixture(baseFixture);
-      // Small launch so two wallets can buy it all inside the holding limit.
-      const l = await createComplianceToken(base.openfour.core, base.creator, base.admin, {
+  describe("migration (settlement)", () => {
+    const smallLaunch = async (base: any) =>
+      createComplianceToken(base.openfour.core, base.creator, base.admin, {
         presetId: base.openfour.presetId, name: "Small", symbol: "SML",
         maxSupply: parseEther("2000"), saleAmount: parseEther("1000"), raiseAmount: parseEther("1"),
         quoteAsset: await base.openfour.wbnb.getAddress(),
         compliance: { identityRegistry: await base.identity.identityRegistry.getAddress(), maxBalance: parseEther("600") },
       });
+
+    it("waits for sell-out: evaluate says no, Core.migrate reverts, only Core can execute", async () => {
+      const f = await loadFixture(launchedFixture);
+      const t = await f.token.getAddress();
+      const res = await f.migrate.evaluate({ token: t, totalRaised: 0, remainingForSale: SALE_AMOUNT, soldOut: false, timestamp: 0 });
+      expect(res.canMigrate).to.equal(false);
+      expect(res.reason).to.equal(await f.migrate.NOT_SOLD_OUT());
+      expect((await f.migrate.evaluate({ token: t, totalRaised: 0, remainingForSale: 0, soldOut: true, timestamp: 0 })).canMigrate).to.equal(true);
+      await expect(
+        f.migrate.connect(f.outsider).executeMigration({ vault: await f.vault.getAddress(), token: t, quoteAsset: await f.openfour.wbnb.getAddress(),
+          creator: f.outsider.address, totalRaised: 0, remainingForSale: 0, timestamp: 0 }, "0x"),
+      ).to.be.revertedWith("ComplianceSettlement: only fourCore");
+      await buy(f, t, f.investorA, parseEther("1000000"));
+      await expect(f.openfour.core.getFunction("migrate")(t)).to.be.revertedWithCustomError(f.openfour.core, "CoreErrBadPhase");
+      expect(await f.vault.phase()).to.equal(1n);
+    });
+
+    it("the buy that sells out settles: raise to creator, no pool, transfers stay permissioned", async () => {
+      const base = await loadFixture(baseFixture);
+      const l = await smallLaunch(base);
       const t = await l.token.getAddress();
+      const vault = await l.vault.getAddress();
+      const wbnb = base.openfour.wbnb.getFunction("balanceOf");
+      const creatorBefore = await wbnb(base.creator.address);
       await buy(base, t, base.investorA, parseEther("500"));
-      await buy(base, t, base.investorC, parseEther("500"));
-      expect(await l.vault.phase()).to.equal(5n); // SoldOut, not Migrated
+      const raisedBeforeLast = await l.vault.totalRaised();
+      await expect(buy(base, t, base.investorC, parseEther("500"))).to.emit(l.migrate, "LaunchSettled");
+      const raised = await l.vault.totalRaised();
+      expect(raised).to.be.greaterThan(raisedBeforeLast);
+
+      expect(await l.vault.phase()).to.equal(3n); // Migrated (settled)
+      expect(await wbnb(vault)).to.equal(0n);
+      expect((await wbnb(base.creator.address)) - creatorBefore).to.equal(raised);
+      expect(await l.token.balanceOf(vault)).to.equal(parseEther("1000")); // unsold, stays locked in the vault
+      expect(await l.customData.migrated()).to.equal(true);
+
       await expect(rawBuy(base, t, base.investorA, parseEther("1"))).to.be.revertedWithCustomError(base.openfour.core, "CoreErrBadPhase");
+      await expect(sell(base, t, base.investorA, parseEther("1"))).to.be.revertedWithCustomError(base.openfour.core, "CoreErrBadPhase");
+      await expect(base.openfour.core.getFunction("migrate")(t)).to.be.revertedWithCustomError(base.openfour.core, "CoreErrBadPhase");
       await expect(l.token.connect(base.investorA).transfer(base.investorB.address, 1n)).to.be.revertedWithCustomError(
         l.token, "ComplianceIdentityNotVerified",
       );
-      await l.token.connect(base.investorA).transfer(base.investorC.address, parseEther("100"));
+      await l.token.connect(base.investorA).transfer(base.investorC.address, parseEther("50"));
+    });
+
+    it("legacy locked module (launches created before settlement) never migrates", async () => {
+      const locked = await ethers.deployContract("ComplianceLockedMigrateModule");
+      const res = await locked.evaluate({ token: ethers.ZeroAddress, totalRaised: 0, remainingForSale: 0, soldOut: true, timestamp: 0 });
+      expect(res.canMigrate).to.equal(false);
+      await expect(
+        locked.executeMigration({ vault: ethers.ZeroAddress, token: ethers.ZeroAddress, quoteAsset: ethers.ZeroAddress,
+          creator: ethers.ZeroAddress, totalRaised: 0, remainingForSale: 0, timestamp: 0 }, "0x"),
+      ).to.be.revertedWithCustomError(locked, "ComplianceMigrationDisabled");
     });
   });
 

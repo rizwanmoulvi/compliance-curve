@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 import { NavLink } from "react-router-dom";
+import { Palette } from "lucide-react";
 import { useAccount } from "wagmi";
 import { chain, isConfigured, isLocal, NETWORK } from "../config";
 import { WalletButton } from "./WalletButton";
 import { useIdentity } from "../hooks/data";
 import { SheriffStar, VerifiedPill } from "./ui";
+import { setLook, useLook } from "../utils/look";
 
 const NAV = [
   { to: "/", label: "Launches", end: true },
@@ -41,6 +43,25 @@ function NavItem({ to, end, label }: { to: string; end?: boolean; label: string 
   );
 }
 
+/** Switches between the frontier theme and the OpenFour website look (developer/frontend-style). */
+function LookToggle() {
+  const look = useLook();
+  const official = look === "official";
+  return (
+    <button
+      type="button"
+      onClick={() => setLook(official ? "frontier" : "official")}
+      aria-pressed={official}
+      aria-label={official ? "Switch to the frontier look" : "Switch to the official OpenFour look"}
+      title={official ? "Switch to the frontier look" : "Switch to the official OpenFour look"}
+      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-cc border border-paper/30 p-2 text-[13px] font-semibold text-paper/85 hover:bg-white/10 hover:text-paper sm:px-2.5 sm:py-1.5"
+    >
+      <Palette size={15} aria-hidden />
+      <span className="hidden sm:inline">{official ? "Frontier look" : "OpenFour look"}</span>
+    </button>
+  );
+}
+
 export function Layout({ children }: { children: ReactNode }) {
   const { address } = useAccount();
   const identity = useIdentity(address);
@@ -57,7 +78,8 @@ export function Layout({ children }: { children: ReactNode }) {
               {NAV.map((n) => <NavItem key={n.to} {...n} />)}
             </nav>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <LookToggle />
             {address && <span className="hidden rounded-cc bg-paper p-0.5 sm:inline-flex"><VerifiedPill verified={identity.data?.verified} /></span>}
             <WalletButton />
           </div>

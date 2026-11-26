@@ -41,7 +41,7 @@ export function TradePanel({ launch, state, holding }: { launch: Launch; state?:
   // Live estimate (buy / sell) or transfer pre-check, both straight from the contracts.
   // Clear the last result only when the user changes what they're doing, not on background refreshes.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => tx.reset(), [mode, amount, to]);
+  useEffect(() => tx.reset(), [mode, amount, to, address]);
 
   useEffect(() => {
     setPrecheck(null);
@@ -168,7 +168,7 @@ export function TradePanel({ launch, state, holding }: { launch: Launch; state?:
           )}
 
           {blocked && <RuleNotice error={blocked} title="The contract will turn this away" />}
-          {!trading && mode !== "transfer" && state && <WarnNotice>Curve trading is closed for this launch. Holders can still transfer between eligible wallets.</WarnNotice>}
+          {!trading && mode !== "transfer" && state && <WarnNotice>{state.phase === 3 ? "This launch sold out and settled, so curve trading is closed." : "Curve trading is closed for this launch."} Holders can still transfer between eligible wallets.</WarnNotice>}
 
           <button
             className="cc-btn cc-btn-primary w-full"

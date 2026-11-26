@@ -1,0 +1,120 @@
+/**
+ * "Official" look: the OpenFour website style from openfour-docs/developer/frontend-style
+ * (tokens.css + base.css), applied over the same components. Enabled with
+ * <html data-look="official">, from the header toggle or ?look=official.
+ * The frontier theme maps its variables onto Tailwind tokens, so most of the switch is remapping
+ * those variables; the rules below cover the few places the frontier theme uses one colour both as
+ * a fill and as text, and the decorative western artwork.
+ */
+@import "@fontsource/nunito/400.css";
+@import "@fontsource/nunito/600.css";
+@import "@fontsource/nunito/700.css";
+@import "@fontsource/nunito/800.css";
+
+html[data-look="official"] {
+  color-scheme: dark;
+
+  /* OpenFour tokens (developer/frontend-style/tokens.css). */
+  --of-brand: #6cff32;
+  --of-brand-rgb: 108, 255, 50;
+  --of-brand-pale: #c4ffad;
+  --of-bg: #000000;
+  --of-aside: #0d0d0d;
+  --of-surface: #141414;
+  --of-border: #2a2a2a;
+  --of-border-strong: #252b33;
+  --of-border-muted: #3d3d3d;
+  --of-text: #ffffff;
+  --of-muted: #888888;
+  --of-placeholder: #717171;
+  --of-danger: #ff4a32;
+  --of-warn: #ffaf10;
+  --of-brand-gradient: linear-gradient(180deg, #aaff7a 0%, #6cff32 100%);
+  --of-brand-line: linear-gradient(90deg, #76ed47 0%, #6cff32 50%, #c4ffad 100%);
+  --of-focus-ring: 0 0 0 3px rgba(var(--of-brand-rgb), 0.12);
+
+  /* Frontier variables remapped to OpenFour equivalents. */
+  --cc-dust: var(--of-bg);
+  --cc-dust-deep: var(--of-aside);
+  --cc-paper: var(--of-surface);
+  --cc-paper-shade: #1c1c1c;
+  --cc-saddle: var(--of-text);
+  --cc-ink: var(--of-text);
+  --cc-ink-faded: var(--of-muted);
+  --cc-rule: var(--of-border);
+  --cc-rule-strong: var(--of-border-strong);
+  --cc-brass: var(--of-brand);
+  --cc-brass-light: var(--of-brand-pale);
+  --cc-brass-ink: var(--of-brand);
+  --cc-oxblood: var(--of-danger);
+  --cc-sage: #76ed47;
+  --cc-mustard: var(--of-warn);
+  --cc-radius: 8px;
+  --cc-radius-lg: 14px;
+  --cc-input-h: 50px;
+  --cc-display: "Nunito", -apple-system, "PingFang TC", "Hiragino Sans", sans-serif;
+  --cc-body: "Nunito", -apple-system, "PingFang TC", "Hiragino Sans", sans-serif;
+  --cc-press: none;
+}
+
+@layer base {
+html[data-look="official"] body { background: var(--of-bg); color: var(--of-muted); }
+html[data-look="official"] a { color: var(--of-brand); text-decoration: none; }
+html[data-look="official"] a:hover { color: var(--of-brand); opacity: 0.9; }
+html[data-look="official"] :focus-visible { outline: 2px solid rgba(var(--of-brand-rgb), 0.28); }
+}
+
+@layer components {
+/* Display type: Nunito bold instead of the wood-type face. */
+html[data-look="official"] .font-display,
+html[data-look="official"] .cc-title { font-weight: 800; letter-spacing: -0.01em; }
+
+/* Panels: flat surface, 14px radius, no paper grain (base.css .of-panel / .of-panel-brand). */
+html[data-look="official"] .cc-panel { background: var(--of-surface); border: 1px solid var(--of-border-strong); }
+html[data-look="official"] .cc-paper-grain { background-image: none; }
+html[data-look="official"] .cc-notice { border: 1px solid var(--of-border-strong); border-top: 1px solid transparent; border-image: var(--of-brand-line) 1; }
+html[data-look="official"] .cc-posted { transform: none; animation: none; }
+
+/* Header: dark aside with the brand line instead of planks and brass. */
+html[data-look="official"] .cc-wood { background: var(--of-aside); border-bottom: 1px solid var(--of-border); box-shadow: 0 1px 0 rgba(var(--of-brand-rgb), 0.15); }
+/* Inputs and buttons (base.css .of-input / .of-btn / .of-btn-primary). */
+html[data-look="official"] .cc-input,
+html[data-look="official"] .cc-select,
+html[data-look="official"] .cc-textarea { background-color: var(--of-surface); border: 1px solid var(--of-border); color: var(--of-text); }
+html[data-look="official"] .cc-input::placeholder { color: var(--of-placeholder); }
+html[data-look="official"] .cc-input:hover:not(:focus):not(:disabled),
+html[data-look="official"] .cc-select:hover:not(:focus) { border-color: rgba(var(--of-brand-rgb), 0.5); }
+html[data-look="official"] .cc-input:focus,
+html[data-look="official"] .cc-select:focus { border-color: var(--of-brand); box-shadow: var(--of-focus-ring); }
+html[data-look="official"] .cc-input:disabled { background: #0d0d0d; }
+
+html[data-look="official"] .cc-btn { background: var(--of-surface); border: 1px solid var(--of-border); color: var(--of-text); font-weight: 600; }
+html[data-look="official"] .cc-btn:hover:not(:disabled) { background: var(--of-surface); color: var(--of-text); opacity: 0.9; }
+html[data-look="official"] .cc-btn-primary { border: 0; color: #111111; background: var(--of-brand-gradient); box-shadow: 0 0 12px rgba(var(--of-brand-rgb), 0.3); }
+html[data-look="official"] .cc-btn-primary:hover:not(:disabled) { background: var(--of-brand-gradient); color: #111111; box-shadow: 0 0 28px rgba(var(--of-brand-rgb), 0.65), 0 0 8px rgba(196, 255, 173, 0.4); }
+html[data-look="official"] .cc-btn-primary:active:not(:disabled) { transform: none; }
+html[data-look="official"] .cc-btn-primary:disabled { background: #1c1c1c; color: var(--of-muted); box-shadow: none; }
+html[data-look="official"] .cc-btn-danger { background: rgba(255, 74, 50, 0.08); border-color: rgba(255, 74, 50, 0.5); color: var(--of-danger); }
+html[data-look="official"] .cc-btn-ghost { background: transparent; border-color: transparent; }
+html[data-look="official"] .cc-tab[data-active="true"] { color: #111111; background: var(--of-brand); }
+}
+
+@layer utilities {
+html[data-look="official"] .cc-wood.border-b-4 { border-bottom-width: 1px; border-color: var(--of-border); }
+html[data-look="official"] .bg-saddle { background-color: var(--of-aside); }
+html[data-look="official"] .text-paper { color: var(--of-text); }
+html[data-look="official"] .hover\:text-paper:hover { color: var(--of-text); }
+html[data-look="official"] .border-paper\/30 { border-color: var(--of-border-muted); }
+html[data-look="official"] .text-paper\/85 { color: rgba(255, 255, 255, 0.78); }
+html[data-look="official"] .bg-danger { background-color: #2a0f0b; color: #ffb4a8; }
+html[data-look="official"] .bg-danger.text-paper { color: #ffb4a8; }
+
+/* Borders the frontier theme draws in saddle ink are hairlines on the official site. */
+html[data-look="official"] .border-saddle { border-color: var(--of-border-muted); }
+html[data-look="official"] [class*="shadow-["] { box-shadow: none; }
+html[data-look="official"] .cc-poster { transform: none !important; border-radius: var(--cc-radius-lg); }
+
+/* Western artwork and the papers stamp's paper-blend are frontier-only. */
+html[data-look="official"] .cc-art { display: none; }
+html[data-look="official"] .mix-blend-multiply { mix-blend-mode: normal; }
+}

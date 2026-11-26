@@ -57,11 +57,31 @@
  {
   "id": "create",
   "chapter": "Creators set the law",
-  "text": "Creators set their own rules: restricted countries, wallet and holder caps, transfer policy and trading limits. One create call deploys the token with its compliance modules, reusing OpenFour's own vault and bonding curve."
+  "text": "Creators set their own rules: restricted countries, wallet and holder caps, transfer policy and trading limits. I'll make a small launch, a thousand tokens for sale and six hundred per wallet, so we can sell it out. One create call deploys the token with its compliance modules, on OpenFour's own vault and bonding curve."
+ },
+ {
+  "id": "settleA",
+  "chapter": "Selling out",
+  "text": "Now let's sell it out with two verified buyers. Investor A buys five hundred tokens."
+ },
+ {
+  "id": "settleC",
+  "chapter": "Selling out",
+  "text": "Then we switch to Investor C, verified in Germany, and enter the last five hundred."
+ },
+ {
+  "id": "settle",
+  "chapter": "Selling out",
+  "text": "That buy sells out the curve, and OpenFour Core runs our settlement module in the same transaction. The raise goes to the creator, and no DEX pool is created, so the token stays permissioned."
+ },
+ {
+  "id": "official",
+  "chapter": "The official look",
+  "text": "OpenFour asks temporary preset pages to match its website, so one click switches the whole app to the official OpenFour look. Same pages, same contracts."
  },
  {
   "id": "outro",
   "chapter": "Compliance Curve",
-  "text": "Graduation to an open DEX is switched off, so the rules never stop applying. It's live on BSC testnet, against the real OpenFour Core. Compliance Curve. No more meme Wild West."
+  "text": "It's live on BSC testnet, against the real OpenFour Core, with a sell-out settlement recorded on-chain. Compliance Curve. No more meme Wild West."
  }
 ]

@@ -1,25 +1,30 @@
 {
- "duration": 11.656417,
+ "duration": 10.30966,
  "cues": [
   {
-   "text": "Graduation to an open DEX is switched off, so the rules never stop applying.",
+   "text": "It's live on BSC testnet,",
    "start": 0.0,
-   "end": 4.052
+   "end": 2.078
   },
   {
-   "text": "It's live on BSC testnet, against the real OpenFour Core.",
-   "start": 4.435,
-   "end": 8.139
+   "text": "against the real OpenFour Core,",
+   "start": 2.287,
+   "end": 4.133
+  },
+  {
+   "text": "with a sell-out settlement recorded on-chain.",
+   "start": 4.156,
+   "end": 6.502
   },
   {
    "text": "Compliance Curve.",
-   "start": 8.58,
-   "end": 9.59
+   "start": 6.885,
+   "end": 8.046
   },
   {
    "text": "No more meme Wild West.",
-   "start": 9.799,
-   "end": 11.656
+   "start": 8.487,
+   "end": 10.31
   }
  ]
 }
